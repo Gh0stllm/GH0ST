@@ -5,6 +5,7 @@ import { lstat,mkdir,mkdtemp,readFile,readdir,rm,writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join,resolve } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
+import { setTimeout as wait } from 'node:timers/promises';
 import { isDeepStrictEqual as same } from 'node:util';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -16,6 +17,22 @@ const name='forkroom-workspace', route='/forkroom/api/workspace', prefix='/forkr
 const prod='https://'+domain;
 const sum=(alg,data)=>createHash(alg).update(data).digest('hex');
 const idRE=/^[a-f0-9]{24}$/;
+// Netlify accepts content-addressed artifact uploads on short burst limits.
+// Queue those repeatable PUTs; deploy creation and promotion must never retry here.
+function paceUploads(api) {
+  let tail=Promise.resolve();
+  return (method,...args)=>{
+    if(method!=='PUT') return api(method,...args);
+    const next=tail.then(async()=>{
+      for(let i=0;;i++){
+        try{return await api(method,...args);}
+        catch(e){if(!e.message.endsWith(' returned 429') || i>=3)throw e;await wait(11000*(i+1));}
+      }
+    });
+    tail=next.then(()=>wait(500),()=>{});
+    return next;
+  };
+}
 async function assets() {
   const out=[];
   async function collect(dir,parent) {
@@ -77,6 +94,22 @@ async function publicRead(origin){
   const r=await fetch(origin+route+'?agent=watcher&v=1',{redirect:'error',signal:AbortSignal.timeout(24000)});
   check(r.ok && /no-store/i.test(r.headers.get('cache-control')||'') && !r.headers.get('set-cookie') &&
     (await r.json()).id==='watcher','The signed-out Watcher workspace read failed with HTTP '+r.status+'.');
+}
+async function finish(api,d,existing,items,legacy){
+  try {
+    return await finishUploads(paceUploads(api),d.id,{...existing,assets:items},d,{legacy});
+  } catch(e) {
+    // Dedupe and publication can finish between two resumed uploads. At that
+    // point Netlify closes the upload endpoint. Reconcile this ID before retry.
+    if(!/ returned 422$|deployment is pending/.test(e.message)) throw e;
+    for(let i=0;i<20;i++){
+      const state=await getDeploy(api,d.id);
+      if(state.state==='ready')return state;
+      if(['failed','error'].includes(state.state))throw e;
+      await wait(1500);
+    }
+    throw e;
+  }
 }
 async function checkEntry(origin,digest) {
   const bare=new URL('/forkroom',origin);
@@ -160,7 +193,7 @@ async function main(){
   console.log(JSON.stringify({id:d.id,base:base.id,context:d.context}));
   try{
     check([base.id,d.id].includes((await site(api)).head),'Another publisher advanced during preparation.');
-    const ready=await finishUploads(api,d.id,{...existing,assets:items},d,{legacy});
+    const ready=await finish(api,d,existing,items,legacy);
     await verify(api,ready,base,bundle,items,draft);
     check((await site(api)).head===(draft?base.id:d.id),'Unexpected production head during verification.');
     if(draft) await save('review-'+d.id,{id:d.id,base:base.id,sig,site:siteId});
