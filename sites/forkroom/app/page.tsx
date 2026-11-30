@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { guestWorkspaceDurable, workspaceFetch } from "@/lib/workspace-client";
 import {
   GitFork,
   GitBranch,
@@ -55,6 +56,7 @@ import {
   type Snapshot,
 } from "@/lib/agents";
 import { covers } from "@/lib/art";
+import { studioBase } from "@/lib/studio-base";
 import BranchArt from "@/components/BranchArt";
 import {
   Dialog,
@@ -101,6 +103,7 @@ const projectLinks: Partial<Record<Kind, string>> = {
 const fmt = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 type Data = {
+  guest?: boolean;
   wallet?: {
     balance: number;
     recent: { id: string; created: number; spent: number; earned: number }[];
@@ -133,7 +136,7 @@ function Card({
       >
         <img
           className="cover"
-          src={"/art/" + covers[a.config.category] + ".webp"}
+          src={studioBase + "art/" + covers[a.config.category] + ".webp"}
           alt=""
         />
       </button>
@@ -235,7 +238,7 @@ export default function Home() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch("/api/workspace", { cache: "no-store" });
+      const r = await workspaceFetch();
       const d = (await r.json()) as Data & { error?: string };
       if (!r.ok) throw Error(d.error || "Couldn’t load the workspace.");
       setData(d);
@@ -263,8 +266,7 @@ export default function Home() {
     const url = new URL(window.location.href),
       id = url.searchParams.get("agent");
     if (id) {
-      fetch(
-        "/api/workspace?" +
+      workspaceFetch(
           new URLSearchParams({
             agent: id,
             v: url.searchParams.get("v") || "",
@@ -280,7 +282,7 @@ export default function Home() {
     }
   }, []);
   async function mutate(payload: Record<string, unknown>) {
-    const r = await fetch("/api/workspace", {
+    const r = await workspaceFetch(undefined, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -380,7 +382,7 @@ export default function Home() {
   }
   async function onDone(id: string) {
     try {
-      const r = await fetch("/api/workspace?agent=" + encodeURIComponent(id));
+      const r = await workspaceFetch(new URLSearchParams({agent: id}));
       const a = (await r.json()) as Agent & { error: string };
       if (!r.ok) throw Error(a.error);
       setScreen("Workspace");
@@ -472,7 +474,7 @@ export default function Home() {
             aria-label="GH0ST Forkroom home"
             onClick={() => nav("Explore")}
           >
-            <img className="brand-mark" src="/favicon.svg" alt="" width="36" height="36" />
+            <img className="brand-mark" src={studioBase + "favicon.svg"} alt="" width="36" height="36" />
             <span className="brand-type"><span>GH0ST</span><span>Forkroom</span></span>
           </button>
           <nav aria-label="Main navigation">
@@ -837,7 +839,7 @@ export default function Home() {
             <img
               className="detail-cover"
               alt=""
-              src={"/art/" + covers[selected.config.category] + ".webp"}
+              src={studioBase + "art/" + covers[selected.config.category] + ".webp"}
             />
             <div className="meta">
               {selected.config.category}
@@ -953,10 +955,13 @@ export default function Home() {
               >
                 <Share2 size={14} />
                 {selected.mine && selected.released !== selected.version
-                  ? "Publish version"
+                  ? "Publish publicly"
                   : "Copy version link"}
               </button>
             </div>
+            {selected.mine && selected.released !== selected.version && (
+              <small>Publishing shares this version’s instructions and knowledge with everyone{selected.parent ? ", including its parent snapshot" : ""}.</small>
+            )}
             {link && (
               <label>
                 Version link
@@ -966,7 +971,7 @@ export default function Home() {
                   onFocus={(e) => e.target.select()}
                 />
                 <small>
-                  Anyone with access to this site can open this version.
+                  Anyone with the link can open this published version.
                 </small>
               </label>
             )}
@@ -1029,6 +1034,11 @@ export default function Home() {
               <UserRound size={16} />
               {data.user || "Personal workspace"}
             </div>
+            {data.guest && (
+              <p className="soft">{guestWorkspaceDurable()
+                ? "This browser remembers your private forks and blind tests. Clearing its site data removes your access."
+                : "Browser storage is unavailable. Your private workspace is accessible until you close or reload this tab."}</p>
+            )}
             <div className="spec">
               <h4>
                 Demo credit balance ·{" "}

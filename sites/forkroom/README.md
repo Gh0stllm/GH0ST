@@ -1,6 +1,23 @@
-# vinext-starter
+# GH0ST Forkroom
 
-A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
+[Open the public studio](https://gh0st.fyi/forkroom/). Pick a GH0ST agent, change its instructions, and compare its answers with the original. The starter library covers Watcher, Bridge, Bounties, Memory, Synapse, and Forge.
+
+Visitors can fork an agent and vote in a blind test without a wallet or an account. Drafts and comparison history are private to that browser's workspace. Returning to the same browser keeps access. Clearing its site data removes the guest credential. **Publish publicly** shares the selected agent version. The optional creator split uses practice credits.
+
+The GH0ST address serves the React frontend under `/forkroom/`. Its same-origin workspace endpoint forwards only a Forkroom guest credential to the hosted workspace. The original Forkroom site uses the same service and preserves signed-in workspaces. Each origin has separate browser storage.
+
+### Build and verify the public frontend
+
+Use Node 22.13 or later and the committed npm lockfile.
+
+```sh
+npm ci
+npm run test:public-workspace
+node --test ops/workspace-gateway.test.mjs
+npm run build:public
+```
+
+Serve `dist-forkroom/` at `/forkroom/` and route `/forkroom/api/workspace` to the gateway in `netlify/functions/forkroom-workspace.mjs`. The hosted workspace uses the D1 schema under `drizzle/`. The rest of this document covers its Vinext runtime.
 
 ## Prerequisites
 

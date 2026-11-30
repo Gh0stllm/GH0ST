@@ -23,7 +23,7 @@ type Row = {
 const reply = (body: unknown, status = 200) =>
   Response.json(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": "private, no-store", "CDN-Cache-Control": "no-store", Vary: "Origin, Authorization, Cookie, X-Forkroom-Guest" },
   });
 const problem = (s: string, n = 400) =>
   Object.assign(new Error(s), { status: n });
@@ -31,10 +31,19 @@ function db() {
   if (!env.DB) throw problem("Workspace storage is unavailable.", 503);
   return env.DB;
 }
-function who(req: Request) {
-  const id =
-    req.headers.get("oai-authenticated-user-id") ||
-    (process.env.NODE_ENV === "development" ? "preview-user" : "");
+async function who(req: Request) {
+  // The Sites dispatcher supplies authenticated identity on its own origin.
+  // The public GH0ST relay sends only a browser credential to this service.
+  const id = req.headers.get("oai-authenticated-user-id");
+  if (!id) {
+    const auth = req.headers.get("authorization");
+    const key = req.headers.get("x-forkroom-guest") || auth?.match(/^Bearer (fr_guest_[0-9a-f]{64})$/)?.[1];
+    if (!key) return { id: "", author: "", guest: false };
+    if (!/^fr_guest_[0-9a-f]{64}$/.test(key)) throw problem("Invalid browser workspace credential.", 401);
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+    const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+    return { id: "guest:" + digest, author: "Guest creator", guest: true };
+  }
   let full = req.headers.get("oai-authenticated-user-full-name") || "Creator";
   try {
     if (
@@ -43,10 +52,11 @@ function who(req: Request) {
     )
       full = decodeURIComponent(full);
   } catch {}
-  return { id, author: full.slice(0, 60) };
+  return { id, author: full.slice(0, 60), guest: false };
 }
 function unpack(r: Row, me: string): Agent {
   const content = JSON.parse(r.data);
+  const latest = r.release ? JSON.parse(r.release) : null;
   return {
     id: r.id,
     author: r.author,
@@ -54,7 +64,7 @@ function unpack(r: Row, me: string): Agent {
     config: content.config,
     parent: content.parent,
     mine: r.owner === me,
-    released: r.release ? JSON.parse(r.release).version : 0,
+    released: latest?.visibility === "public" ? latest.version : 0,
     forks: 0,
     updated: r.updated,
   };
@@ -71,31 +81,36 @@ async function resolve(
     return unpack(r, me);
   if (r?.release) {
     const release = JSON.parse(r.release) as Agent;
-    if (!version || release.version === version)
+    if (isPublicRelease(release) && (!version || release.version === version))
       return { ...release, mine: false };
   }
   if (version) {
     const frozen = await db()
-      .prepare("SELECT data FROM releases WHERE id=?")
-      .bind(id + "@" + version)
+      .prepare("SELECT data FROM releases WHERE id=? AND agent=?")
+      .bind(id + "@" + version, id)
       .first<{ data: string }>();
-    if (frozen) return { ...JSON.parse(frozen.data), mine: false };
+    if (frozen) {
+      const record = JSON.parse(frozen.data);
+      if (isPublicRelease(record) || r?.owner === me) return { ...record, mine: false };
+    }
   }
   const seed = allSeeds.find((s) => s.id === id);
   if (seed && (!version || version === 1)) return seed;
   throw problem("This version is private or no longer available.", 404);
 }
-async function ensureSeed(a: Agent, me: string) {
+function isPublicRelease(agent: Agent & { visibility?: string }) {
+  return agent.visibility === "public";
+}
+async function ensureSeed(a: Agent) {
   const seed = allSeeds.find(s => s.id === a.id);
   if (!seed) return;
-  const owner = seeds.some(s => s.id === seed.id) ? "system:forkroom" : me;
   await db()
     .prepare(
       "INSERT OR IGNORE INTO agents(id,owner,author,version,data,parent,release,updated) VALUES(?,?,?,?,?,?,?,?)",
     )
     .bind(
       seed.id,
-      owner,
+      "system:forkroom",
       seed.author,
       seed.version,
       JSON.stringify({ config: seed.config, parent: seed.parent }),
@@ -167,7 +182,7 @@ async function distribution(agent: Agent) {
 }
 export async function GET(req: Request) {
   try {
-    const me = who(req),
+    const me = await who(req),
       url = new URL(req.url);
     if (url.searchParams.get("agent")) {
       const v = Number(url.searchParams.get("v"));
@@ -180,13 +195,13 @@ export async function GET(req: Request) {
     const [records, counts, props, history] = await Promise.all([
       sql
         .prepare(
-          "SELECT * FROM agents WHERE owner=? OR release IS NOT NULL ORDER BY updated DESC",
+          "SELECT * FROM agents WHERE owner=? OR json_extract(release,'$.visibility')='public' ORDER BY updated DESC",
         )
         .bind(me.id)
         .all<Row>(),
       sql
         .prepare(
-          `SELECT parent,COUNT(*) AS n FROM agents WHERE parent IS NOT NULL AND (release IS NOT NULL OR owner=?) AND id NOT IN (${builtInForkIds.map(() => "?").join(",")}) GROUP BY parent`,
+          `SELECT parent,COUNT(*) AS n FROM agents WHERE parent IS NOT NULL AND (json_extract(release,'$.visibility')='public' OR owner=?) AND id NOT IN (${builtInForkIds.map(() => "?").join(",")}) GROUP BY parent`,
         )
         .bind(me.id, ...builtInForkIds)
         .all<{ parent: string; n: number }>(),
@@ -220,6 +235,7 @@ export async function GET(req: Request) {
     return reply({
       agents: [...map.values()],
       user: me.id ? me.author : null,
+      guest: me.guest,
       wallet: await wallet(me.id),
       proposals: props.results.map((p) => ({
         ...JSON.parse(p.data),
@@ -242,11 +258,13 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   try {
-    const me = who(req);
-    if (!me.id) return reply({ error: "Sign in to save changes." }, 401);
+    const me = await who(req);
+    if (!me.id) return reply({ error: "Open Forkroom in your browser to save changes." }, 401);
     const origin = req.headers.get("origin");
-    if (origin && new URL(origin).host !== new URL(req.url).host)
+    if (origin && origin !== new URL(req.url).origin && !(origin === "https://gh0st.fyi" && me.guest))
       return reply({ error: "Invalid request origin." }, 403);
+    if (req.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json")
+      return reply({ error: "Send a JSON workspace change." }, 415);
     const body = await req.text();
     if (body.length > 80000) throw problem("This change is too large.");
     const b = JSON.parse(body);
@@ -261,7 +279,7 @@ export async function POST(req: Request) {
           me.id,
           Number(b.parentVersion),
         );
-        await ensureSeed(a, me.id);
+        await ensureSeed(a);
         parent = snapshot(a);
       }
       const id = String(b.id);
@@ -308,11 +326,12 @@ export async function POST(req: Request) {
           ...a,
           mine: false,
           released: a.version,
+          visibility: "public",
         });
         const result = await sql.batch([
           sql
             .prepare(
-              "INSERT OR IGNORE INTO releases(id,agent,data) SELECT ?,?,? FROM agents WHERE id=? AND version=?",
+              "INSERT INTO releases(id,agent,data) SELECT ?,?,? FROM agents WHERE id=? AND version=? ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE releases.agent=excluded.agent",
             )
             .bind(a.id + "@" + a.version, a.id, published, a.id, a.version),
           sql

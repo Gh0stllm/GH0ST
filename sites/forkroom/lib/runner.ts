@@ -1,4 +1,5 @@
 import { protocolKinds, type Config, type Kind, type ProtocolKind } from "./agents";
+import { studioBase } from "./studio-base";
 type Entry = [string, string, string, number?];
 const shelves: Record<Exclude<Kind,ProtocolKind>, Entry[]> = {
   "Film & TV": [
@@ -441,7 +442,7 @@ async function getModel(progress: (s: string) => void) {
       if (!win.ForkroomCPU) {
         await new Promise<void>((resolve, reject) => {
           const s = document.createElement("script");
-          s.src = "/runtime/inference.js";
+          s.src = studioBase + "runtime/inference.js";
           s.onload = () => resolve();
           s.onerror = () => {
             s.remove();
@@ -455,7 +456,7 @@ async function getModel(progress: (s: string) => void) {
       const runtime = win.ForkroomCPU;
       if (!runtime) throw Error("The local model runtime is unavailable.");
       const llm = new runtime.Wllama({
-        "single-thread/wllama.wasm": location.origin + "/runtime/wllama.wasm",
+        "single-thread/wllama.wasm": new URL(studioBase + "runtime/wllama.wasm", location.origin).href,
       });
       progress("Preparing the 105 MB on-device model…");
       const response = await fetch(
