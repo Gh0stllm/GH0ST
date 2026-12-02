@@ -296,6 +296,17 @@ export async function publishVerifiedProof() {
     const base = await baseState(api, head);
     check(base.context === 'production' && base.files[proof.path], 'The published Recall installation is missing.');
     if (base.files[proof.path] === proof.digest) {
+      // The server can accept a publication and lose its response. If this is
+      // our unacknowledged release, complete its full original review by ID.
+      const match = /^GH0ST Recall production ([a-f0-9]{24})$/.exec(base.deploy.title || '');
+      const intent = match && await readReceipt('production-' + match[1] + '-intent');
+      if (intent?.proof === proof.digest && !await readReceipt('live-' + head)) {
+        const preview = await readReceipt('preview-' + match[1]);
+        check(preview?.id, 'The original proof preview receipt is missing.');
+        try { await run('publish', preview.id, true); }
+        catch (error) { if ((await site(api)).head !== head) continue; throw error; }
+        return;
+      }
       await hosted(canonical, base, [proof]);
       if ((await site(api)).head !== head) continue;
       console.log(JSON.stringify({ verified: true, alreadyPublished: true, id: head, url: canonical + proof.path }));
