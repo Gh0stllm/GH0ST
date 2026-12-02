@@ -30,7 +30,7 @@ The demo fixes four synthetic work records at deployment and verifies how the co
 
 ## Robinhood mainnet
 
-The public receipt page is at [gh0st.fyi/recall](https://gh0st.fyi/recall/). It displays a pending state until the four-wallet run has verified mainnet receipts. It is a read-only page.
+The mainnet [appeal at block 128377208](https://robinhoodchain.blockscout.com/tx/0x0c233f0708cfe8e4d311ddae790b38e2fbb52c49e12b04dc9216d171f277572b) paid 1, 2 and 3 microETH to A, B and C. D's balance stayed at 6 microETH. The [second submission](https://robinhoodchain.blockscout.com/tx/0x0a5230c58a54e40ba997d3939ad8d44b987ba9fafbf65a4480bd1eb953e41eef) reverted with zero logs. All four balances matched the appeal block after the replay. Inspect the [public receipt page](https://gh0st.fyi/recall/) or the [independently verified balances and receipts](evidence/robinhood-mainnet.json).
 
 The mainnet setup uses the [four designated demo wallets](mainnet.json) on chain 4663. The 0.000018 ETH payroll consists of 0.000012 ETH in original payments and a 0.000006 ETH correction reserve. A separate account pays the network fees.
 
@@ -43,6 +43,6 @@ The [unsigned mainnet estimate](evidence/mainnet-gas-quote.json) covers four tra
 | Relay wallet A's appeal and correct the three shortfalls | 183,725 |
 | Replay the identical appeal to record its rejection | 27,422 |
 
-The signing page reviews one transfer of 0.0000576777003525 ETH to the dedicated sponsor. The maximum main-wallet debit including that transfer's gas is 0.0000584451517575 ETH. The sponsor holds any unused execution budget. The browser signs one funding transaction, then the sponsor submits the reviewed deployment, appeal and replay. The site publishes measured fees once the receipts verify.
+The one signed funding transaction transferred 0.0000576777003525 ETH to the dedicated sponsor. The four transactions used **1,311,204 gas** and cost **0.000026342554578 ETH** in total network fees. The main wallet's actual debit including its funding fee was 0.0000581337171165 ETH, within the approved maximum of 0.0000584451517575 ETH. After the run, the sponsor retained 0.0000137911625385 ETH of unused funding.
 
 After the run, `node scripts/publish-proof.cjs` checks the funding transfer, deployed contract, signed appeal, payment events, rejected replay and each wallet's historical balance. It writes the verified public record to `evidence/robinhood-mainnet.json` and the page's `site/proof.json`. The complete mainnet record requires the hashes in `evidence/robinhood-mainnet-transactions.json`. An archive endpoint can be supplied privately through `RECALL_RPC_URL` for historical reads.
