@@ -12,10 +12,12 @@ const manifestPath = path.join(project, 'evidence/robinhood-mainnet-transactions
 
 async function publicProof(provider, manifest, officialRpc) {
   assert.equal(manifest.chainId, mainnet.chainId);
+  assert.equal(manifest.contract, mainnet.contract, 'Unexpected Recall contract');
   assert.ok(manifest.transactions?.duplicate, 'Wait for the mined replay before publishing the complete demo');
   const proof = await verify(provider, manifest, { expectedChainId: mainnet.chainId, officialRpc });
   const { tx, receipt, block } = await checkedTransaction(provider, manifest.fundingTransaction, 1);
   const sponsor = proof.transactions.deployment.from;
+  assert.equal(sponsor, mainnet.sponsor, 'Unexpected deployment sponsor');
   assert.equal(tx.chainId, BigInt(mainnet.chainId));
   assert.equal(tx.from, mainnet.fundingWallet, 'Unexpected funding wallet');
   assert.equal(tx.to, sponsor, 'Funding did not reach the deploying wallet');
