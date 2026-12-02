@@ -7,6 +7,7 @@ const {
   getCreateAddress, isHexString, keccak256, toQuantity, verifyTypedData,
 } = require('ethers');
 const { compile } = require('./compile.cjs');
+const mainnet = require('../mainnet.json');
 
 const TESTNET = 46630;
 const PUBLIC_RPC = 'https://rpc.testnet.chain.robinhood.com';
@@ -87,7 +88,7 @@ async function expectSettledRevert(provider, call, block, iface) {
   throw new Error('Duplicate appeal unexpectedly succeeded');
 }
 
-async function verify(provider, manifest, { expectedChainId = TESTNET, officialRpc = false } = {}) {
+async function verify(provider, manifest, { expectedChainId = manifest.chainId, officialRpc = false } = {}) {
   assert.equal(manifest.chainId, expectedChainId);
   assert.equal(BigInt(await provider.send('eth_chainId', [])), BigInt(expectedChainId), 'RPC chain ID mismatch');
   const contract = getAddress(manifest.contract);
@@ -117,6 +118,7 @@ async function verify(provider, manifest, { expectedChainId = TESTNET, officialR
   const args = AbiCoder.defaultAbiCoder().decode(iface.deploy.inputs, encodedArgs);
   const wallets = Array.from(args[0], getAddress);
   assert.equal(new Set(wallets).size, 4);
+  if (expectedChainId === mainnet.chainId) assert.deepEqual(wallets, mainnet.wallets, 'Unexpected mainnet demo wallets');
   assert.equal(iface.encodeDeploy([wallets, UNITS, ORIGINAL, RATE]), encodedArgs, 'Unexpected cohort or rule');
   for (const { tx } of stages) {
     assert.ok(!wallets.includes(tx.from), 'Receipt wallet paid transaction fees');
@@ -195,15 +197,18 @@ async function verify(provider, manifest, { expectedChainId = TESTNET, officialR
     assert.equal(fresh?.hash, block.hash, 'Chain reorganized during verification');
   }
 
-  const publicLinks = officialRpc && expectedChainId === TESTNET;
+  const publicLinks = expectedChainId === mainnet.chainId || (officialRpc && expectedChainId === TESTNET);
+  const explorer = expectedChainId === mainnet.chainId ? mainnet.explorer : EXPLORER;
+  const defaultRpc = expectedChainId === mainnet.chainId ? mainnet.rpc : PUBLIC_RPC;
   const summarize = ({ tx, receipt, block }) => ({
     hash: tx.hash, from: tx.from, blockNumber: block.number, blockHash: block.hash,
     transactionIndex: receipt.index, status: receipt.status, gasUsed: receipt.gasUsed,
-    feeWei: receipt.fee, ...(publicLinks ? { explorer: EXPLORER + '/tx/' + tx.hash } : {}),
+    feeWei: receipt.fee, ...(publicLinks ? { explorer: explorer + '/tx/' + tx.hash } : {}),
   });
   return {
-    chainId: expectedChainId, source: publicLinks ? PUBLIC_RPC : 'caller-supplied RPC', contract,
-    ...(publicLinks ? { contractExplorer: EXPLORER + '/address/' + contract } : {}),
+    ...(expectedChainId === mainnet.chainId ? { evidenceClass: 'mainnet_receipts' } : {}),
+    chainId: expectedChainId, source: officialRpc ? defaultRpc : 'caller-supplied RPC', contract,
+    ...(publicLinks ? { contractExplorer: explorer + '/address/' + contract } : {}),
     compiler: artifact.compilerVersion, sourceSHA256: artifact.sourceSHA256, runtimeHash: keccak256(code),
     agreedRateWei: rate, fundedWei: FUNDED, reserveWei: reserve,
     appealAuthorization: { domain, types: TYPES, message, digest, signature, signer, relayer: appeal.tx.from },
@@ -233,10 +238,12 @@ async function main() {
     throw new Error('Usage: node scripts/verify.cjs <manifest.json> [--rpc URL]');
   }
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
-  const rpc = override ?? process.env.RECALL_RPC_URL ?? PUBLIC_RPC;
+  assert.ok([TESTNET, mainnet.chainId].includes(manifest.chainId), 'Use a Robinhood mainnet or testnet receipt manifest');
+  const defaultRpc = manifest.chainId === mainnet.chainId ? mainnet.rpc : PUBLIC_RPC;
+  const rpc = override ?? process.env.RECALL_RPC_URL ?? defaultRpc;
   const provider = new JsonRpcProvider(rpc, undefined, { batchMaxCount: 1, cacheTimeout: -1 });
   try {
-    const proof = await verify(provider, manifest, { officialRpc: rpc.replace(/\/$/, '') === PUBLIC_RPC });
+    const proof = await verify(provider, manifest, { expectedChainId: manifest.chainId, officialRpc: rpc.replace(/\/$/, '') === defaultRpc });
     console.log(JSON.stringify(proof, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2));
   } finally {
     provider.destroy();
