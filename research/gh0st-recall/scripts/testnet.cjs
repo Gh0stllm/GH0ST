@@ -88,7 +88,8 @@ async function run() {
     let rejected = false;
     try { await provider.send('eth_call', [{ from: sponsor.address, ...call }, toQuantity(appeal.blockNumber)]); }
     catch (error) {
-      const data = error.info?.error?.data ?? error.data ?? error.error?.data;
+      const supplied = error.info?.error?.data ?? error.data ?? error.error?.data;
+      const data = typeof supplied === 'string' ? supplied : supplied?.result ?? supplied?.data;
       rejected = data === iface.getError('AlreadySettled').selector;
     }
     if (!rejected) throw Error('Duplicate simulation did not return AlreadySettled.');

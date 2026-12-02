@@ -1,4 +1,4 @@
-// Creates fresh disposable testnet keys in a local-only directory. Only addresses leave this module.
+// Creates fresh disposable testnet keys in a local-only directory. The command prints only addresses.
 const fs = require('node:fs');
 const path = require('node:path');
 const { Wallet } = require('ethers');
