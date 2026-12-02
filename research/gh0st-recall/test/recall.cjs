@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const ganache = require('ganache');
 const {
-  BrowserProvider, ContractFactory, TypedDataEncoder, getAddress, keccak256, toQuantity, verifyTypedData,
+  BrowserProvider, ContractFactory, TypedDataEncoder, formatUnits, getAddress, keccak256, toQuantity, verifyTypedData,
 } = require('ethers');
 const { compile } = require('../scripts/compile.cjs');
 const { verify } = require('../scripts/verify.cjs');
@@ -213,8 +213,37 @@ async function run() {
   }
 }
 
+function printSummary(result) {
+  console.log(`GH0ST Recall | ${result.environment} | local chain ${result.chainId}`);
+  console.log('Pay received above genesis, in microETH (1 microETH = 0.000001 ETH)');
+  const headings = ['Before appeal', 'Correction', 'After appeal', 'Replay delta'];
+  console.log(['Wallet', ...headings].join('  '));
+  for (const row of result.recipients) {
+    const amounts = [
+      row.afterOriginalWei - row.beforeOriginalWei,
+      row.afterAppealWei - row.afterOriginalWei,
+      row.afterAppealWei - row.beforeOriginalWei,
+      row.afterDuplicateWei - row.afterAppealWei,
+    ];
+    const cells = amounts.map((wei, i) => formatUnits(wei, 12).replace(/\.0$/, '').padStart(headings[i].length));
+    console.log([row.label.padEnd(6), ...cells].join('  '));
+  }
+  for (const [label, receipt] of [
+    ['Original payments', result.transactions.originalPayments],
+    ['Appeal', result.transactions.appeal],
+    ['Replay', result.transactions.duplicateAppeal],
+  ]) {
+    const outcome = receipt.status === 1 ? 'succeeded' : 'reverted';
+    console.log(`${label}: ${outcome}, block ${receipt.blockNumber}, ${receipt.events.length} logs, tx ${receipt.transactionHash}`);
+  }
+}
+
 run().then(result => {
-  console.log(JSON.stringify(result, (_key, value) => typeof value === 'bigint' ? value.toString() : value, 2));
+  if (process.argv.includes('--summary')) {
+    printSummary(result);
+  } else {
+    console.log(JSON.stringify(result, (_key, value) => typeof value === 'bigint' ? value.toString() : value, 2));
+  }
 }).catch(error => {
   console.error(error);
   process.exitCode = 1;
