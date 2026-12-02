@@ -93,11 +93,19 @@ async function run() {
       rejected = data === iface.getError('AlreadySettled').selector;
     }
     if (!rejected) throw Error('Duplicate simulation did not return AlreadySettled.');
-    const duplicate = await transact('duplicate', call, 0, 250000n);
     const manifest = { chainId, contract: contractAddress,
-      transactions: { deployment: deployment.hash, appeal: appeal.hash, duplicate: duplicate.hash } };
+      transactions: { deployment: deployment.hash, appeal: appeal.hash, duplicate: null } };
     fs.mkdirSync(evidenceDir, { recursive: true });
-    fs.writeFileSync(path.join(evidenceDir, 'robinhood-testnet-transactions.json'), JSON.stringify(manifest, null, 2) + '\n');
+    const manifestPath = path.join(evidenceDir, 'robinhood-testnet-transactions.json');
+    function saveManifest() {
+      const temp = manifestPath + '.' + process.pid;
+      fs.writeFileSync(temp, JSON.stringify(manifest, null, 2) + '\n');
+      fs.renameSync(temp, manifestPath);
+    }
+    if (!fs.existsSync(manifestPath)) saveManifest();
+    const duplicate = await transact('duplicate', call, 0, appeal.gasUsed + 100000n);
+    manifest.transactions.duplicate = duplicate.hash;
+    saveManifest();
   } finally { provider.destroy(); }
 }
 

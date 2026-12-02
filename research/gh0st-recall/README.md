@@ -17,7 +17,9 @@ This prototype uses a closed, public four-record fixture supplied at deployment.
 
 ## Reproduce the four-wallet test
 
-Install the pinned dependencies with `npm install` and run `npm test`. The output shows original payments, the balance changes at the appeal block, and the unchanged balances after the duplicate attempt. The independent verifier also checks the bytecode, signature and ordered transaction logs. [Local rehearsal evidence](evidence/local.json)
+Install the pinned dependencies with `npm ci` and run `npm test`. The output shows original payments, the balance changes at the appeal block, and the unchanged balances after the duplicate attempt. The independent verifier also checks the bytecode, signature and ordered transaction logs. [Local rehearsal evidence](evidence/local.json)
+
+The Robinhood public RPC independently executed these three steps in a read-only simulation at base block 160286930. A, B and C received 1, 2 and 3 microETH in the simulation; D stayed at 6. The duplicate reverted with no logs. Run `node scripts/rehearse-rpc.cjs --replay` to repeat the same simulation against the saved block. This record has no mined transaction hashes. [Public RPC simulation and balance evidence](evidence/robinhood-testnet-simulation.json)
 
 ## Run on Robinhood Chain testnet
 
