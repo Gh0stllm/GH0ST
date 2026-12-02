@@ -34,4 +34,15 @@ The public receipt page is at [gh0st.fyi/recall](https://gh0st.fyi/recall/). It 
 
 The mainnet setup uses the [four designated demo wallets](mainnet.json) on chain 4663. The 0.000018 ETH payroll consists of 0.000012 ETH in original payments and a 0.000006 ETH correction reserve. A separate account pays the network fees.
 
+The [unsigned mainnet estimate](evidence/mainnet-gas-quote.json) covers four transactions. At the quoted price of 0.020118 gwei the estimated fees total 0.000025627354536 ETH.
+
+| Transaction | Estimated gas |
+| --- | ---: |
+| Fund the dedicated sponsor | 21,214 |
+| Deploy and pay the original amounts | 1,041,491 |
+| Relay wallet A's appeal and correct the three shortfalls | 183,725 |
+| Replay the identical appeal to record its rejection | 27,422 |
+
+The signing page reviews one transfer of 0.0000576777003525 ETH to the dedicated sponsor. The maximum main-wallet debit including that transfer's gas is 0.0000584451517575 ETH. The sponsor holds any unused execution budget. The browser signs one funding transaction, then the sponsor submits the reviewed deployment, appeal and replay. The site publishes measured fees once the receipts verify.
+
 After the run, `node scripts/publish-proof.cjs` checks the funding transfer, deployed contract, signed appeal, payment events, rejected replay and each wallet's historical balance. It writes the verified public record to `evidence/robinhood-mainnet.json` and the page's `site/proof.json`. The complete mainnet record requires the hashes in `evidence/robinhood-mainnet-transactions.json`. An archive endpoint can be supplied privately through `RECALL_RPC_URL` for historical reads.
