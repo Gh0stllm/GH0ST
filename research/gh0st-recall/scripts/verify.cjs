@@ -202,6 +202,7 @@ async function verify(provider, manifest, { expectedChainId = manifest.chainId, 
   const defaultRpc = expectedChainId === mainnet.chainId ? mainnet.rpc : PUBLIC_RPC;
   const summarize = ({ tx, receipt, block }) => ({
     hash: tx.hash, from: tx.from, blockNumber: block.number, blockHash: block.hash,
+    ...(expectedChainId === mainnet.chainId ? { timestamp: new Date(block.timestamp * 1000).toISOString() } : {}),
     transactionIndex: receipt.index, status: receipt.status, gasUsed: receipt.gasUsed,
     feeWei: receipt.fee, ...(publicLinks ? { explorer: explorer + '/tx/' + tx.hash } : {}),
   });
@@ -230,7 +231,7 @@ async function verify(provider, manifest, { expectedChainId = manifest.chainId, 
   };
 }
 
-module.exports = { verify };
+module.exports = { verify, checkedTransaction };
 
 async function main() {
   const [file, flag, override, ...extra] = process.argv.slice(2);

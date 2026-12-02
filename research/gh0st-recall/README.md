@@ -27,3 +27,11 @@ Amounts are in microETH of local test currency and exclude each wallet's startin
 Run `node test/recall.cjs` for JSON containing the full wallet balances, transaction receipts, event amounts, and gas used. The verifier checks the contract bytecode, wallet A's signature, each balance change at its block, and the rejected replay. The test also checks that if a recipient declines its payment, the entire correction rolls back. [Recorded local evidence](evidence/local.json)
 
 The demo fixes four synthetic work records at deployment and verifies how the contract corrects their payments.
+
+## Robinhood mainnet
+
+The public receipt page is at [gh0st.fyi/recall](https://gh0st.fyi/recall/). It displays a pending state until the four-wallet run has verified mainnet receipts. It is a read-only page.
+
+The mainnet setup uses the [four designated demo wallets](mainnet.json) on chain 4663. The 0.000018 ETH payroll consists of 0.000012 ETH in original payments and a 0.000006 ETH correction reserve. A separate account pays the network fees.
+
+After the run, `node scripts/publish-proof.cjs` checks the funding transfer, deployed contract, signed appeal, payment events, rejected replay and each wallet's historical balance. It writes the verified public record to `evidence/robinhood-mainnet.json` and the page's `site/proof.json`. The complete mainnet record requires the hashes in `evidence/robinhood-mainnet-transactions.json`. An archive endpoint can be supplied privately through `RECALL_RPC_URL` for historical reads.
