@@ -22,7 +22,9 @@ Mint-only onboarding protects each mint. The four-control policy protects upgrad
 
 The OpenZeppelin profile is reproduced from [one reviewed contract](templates/OwnerMint.sol), two base-class orders, two optimization settings, Solidity 0.8.20, 0.8.24 and 0.8.30, and OpenZeppelin 5.0.2 and 5.4.0. Each fingerprint checks deployed instructions and metadata layout. Only the IPFS digest inside the recognized Solidity metadata may differ. Names, symbols and constructor allocations can vary. Exposing another owner operation changes the code and requires review.
 
-The current token administrator connects for deployment and handoff. The ECDSA signer registered on the new controller may be a different individual EVM wallet. On a separate device the other custodian creates or restores a passphrase-encrypted backup, proves possession for this token and exports a public response file. Store the encrypted backup and passphrase under the project’s recovery procedures. Neither private key is included in a transaction. [Project key desk](https://gh0st.fyi/cutover/keys.html)
+The current token administrator connects for deployment and handoff. The ECDSA signer registered on the new controller may be a different individual EVM wallet. On a separate device the other custodian creates or restores a passphrase-encrypted backup, proves possession for this token and exports a public response file. Store the encrypted backup and passphrase under the project’s recovery procedures. Neither private key is included in a transaction. [Project key desk](https://gh0st.fyi/cutover/keys.html) · [Two-device signing guide](keys-guide.md)
+
+If a wallet disconnects, reopen the wizard in the same browser and choose **Resume saved review**. It reconciles the original transaction against Robinhood before enabling the next step. If another transaction consumed the handoff nonce after deployment, the wizard can prepare a new handoff review for the existing controller. The browser never resubmits a pending transaction automatically.
 
 ## After handoff
 
@@ -34,4 +36,6 @@ For four-control projects, enter the project's controller and token addresses in
 
 ## Reproduce the checks
 
-Install the parent package’s locked dependencies and run `npm ci --ignore-scripts --prefix setup/templates` for the third-party fixture. From the Cutover package run `npm run test:setup` and `npm run test:setup-project`. The project test deploys a separately named token with a holder balance in an isolated EVM, restores an encrypted project key, verifies both enrollment proofs, executes both wallet steps, checks that the old owner loses mint access and mints one token using the recovered key plus the wallet signature. These checks use disposable keys and spend no Robinhood funds.
+From the Cutover package, run `npm ci --ignore-scripts` and `npm ci --ignore-scripts --prefix setup/templates`. Generate the ignored compiler outputs with `npm run compile` and `npm run compile:controls`. Run `npm run test:setup` and `npm run test:setup-project`. The project test deploys a separately named token with a holder balance in an isolated EVM, restores an encrypted project key, verifies both enrollment proofs, executes both wallet steps, checks that the old owner loses mint access and mints one token using the recovered key plus the wallet signature. These checks use disposable keys and spend no Robinhood funds.
+
+Use `npm run build --prefix setup/templates` to regenerate the OpenZeppelin fingerprints, `node setup/build-templates.mjs` to rebuild the deployment templates, and `npm run build:setup-web` to build the browser files. The production release record is in [site-release.json](site-release.json).
