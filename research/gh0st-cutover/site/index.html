@@ -2,20 +2,58 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d100f">
-<meta name="description" content="Review two-key controls for Robinhood contract upgrades, mint roles, fees and emergency reopening. Check an existing token and inspect Cutover’s mint handoff.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com https://robinhood.drpc.org https://robinhood.api.pocket.network https://sourcify.dev https://robinhoodchain.blockscout.com; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Set up two-key control for a Robinhood token. Check its contract, establish project signers and review each transaction before authorizing a handoff.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com https://robinhood.drpc.org https://robinhood.api.pocket.network https://sourcify.dev https://robinhoodchain.blockscout.com; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GH0ST Cutover · Contract permissions</title>
-<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="cutover.css">
+<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="cutover.css"><link rel="stylesheet" href="setup.css"><link rel="stylesheet" href="setup-keys.css">
 <script defer src="diagram.js"></script><script defer src="cutover.js"></script><script type="module" src="authority-ui.js"></script><script type="module" src="controls-ui.js"></script><script type="module" src="controls-wallet.js"></script>
-</head><body><a class="skip" href="#checker">Skip to the contract checker</a>
+<script type="module" src="setup-ui.js"></script>
+</head><body><a class="skip" href="#setup">Skip to project setup</a>
 <div class="shell">
-<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#controls">Controls</a><a href="#checker">Checker</a><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
+<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#setup">Setup</a><a href="#controls">Controls</a><a href="#checker">Checker</a><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
 <main>
 <section class="hero" aria-labelledby="title">
 <div class="intro"><p class="eyeline">Contract permissions <span> / </span> Robinhood 4663</p><h1 id="title">Cutover<span>.</span></h1>
-<p class="lede">Move sensitive contract decisions under two keys. Check an existing token or prepare an action for a Cutover controller.</p>
-<div class="hero-actions"><a class="cta" href="#controls">Review an action</a><a class="text-link" href="#checker">Check your token</a></div></div>
+<p class="lede">Put contract decisions under two keys. Bring an existing Robinhood token, check its permissions and prepare a handoff to your project’s signers.</p>
+<div class="hero-actions"><a class="cta" href="#setup">Set up your project</a><a class="text-link" href="#checker">Check your token</a></div></div>
 <figure class="instrument" aria-label="Illustration of two signature paths converging on the mint controller"><div class="art-grid"></div><canvas id="diagram" aria-hidden="true"></canvas><figcaption><span><i></i> Wallet signature</span><span><i></i> Post-quantum signature</span></figcaption></figure>
+</section>
+<section id="setup" class="case setup" aria-labelledby="setup-title">
+<div class="heading"><div><p class="kicker">Project setup</p><h2 id="setup-title">Bring your token.</h2></div><p class="setup-network">Robinhood mainnet · 4663</p></div>
+<div class="setup-layout">
+<ol class="setup-steps" aria-label="Setup progress">
+<li data-progress="token" aria-current="step"><span aria-hidden="true">01</span>Check permissions</li>
+<li data-progress="keys"><span aria-hidden="true">02</span>Set up both keys</li>
+<li data-progress="review"><span aria-hidden="true">03</span>Review the handoff</li>
+</ol>
+<div class="setup-panel">
+<div id="setup-resume" hidden></div>
+<div data-panel="token">
+<h3 tabindex="-1">Check your token</h3>
+<p class="body">Read the contract on Robinhood to see which powers your project can move. This step is free and wallet-free.</p>
+<form id="setup-inspect">
+<label for="setup-token">Existing token contract</label>
+<div class="setup-input-row"><input id="setup-token" name="token" placeholder="0x…" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="setup-message"><button type="submit">Check permissions</button></div>
+</form>
+<button class="setup-link" id="setup-example" type="button">Try the live CUTCTRL example</button>
+<div id="setup-fit" hidden></div>
+<button class="setup-primary" id="setup-continue" type="button" hidden>Continue to keys</button>
+</div>
+<div data-panel="keys" hidden>
+<h3 tabindex="-1">Set up both keys</h3><p class="body">Choose a project wallet signer and a separate post-quantum signer. Both approvals will be bound to this token.</p>
+<div id="setup-keys" class="key-tools"></div>
+<div class="setup-actions"><button class="setup-link" type="button" id="setup-change-token">Change token</button><button class="setup-primary" id="setup-prepare" type="button" disabled>Connect admin &amp; prepare review</button></div>
+</div>
+<div data-panel="review" hidden>
+<h3 tabindex="-1">Review the handoff</h3>
+<p class="body" id="setup-intent">Controller deployment and token handoff are separate transactions. Each has its own review and wallet confirmation.</p>
+<div id="setup-review"></div>
+<div id="setup-journal"></div>
+<div class="setup-actions"><button class="setup-link" id="setup-back-keys" type="button">Change signers</button><button class="setup-link" id="setup-download" type="button">Download public review</button></div>
+</div>
+<p id="setup-message" role="status" aria-live="polite" aria-atomic="true"></p>
+<noscript><p class="body">Enable JavaScript to check the token and prepare a handoff.</p></noscript>
+</div></div>
 </section>
 <section id="controls" class="case controls" aria-labelledby="controls-title">
 <div class="heading"><div><p class="kicker">Policy controls</p><h2 id="controls-title">Review an action</h2></div><p class="state" id="controls-proof-state" role="status">Loading controls evidence</p></div>
