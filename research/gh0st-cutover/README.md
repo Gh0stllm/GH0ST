@@ -13,6 +13,10 @@ The project uses a dedicated demonstration token, a disposable operator and the 
 
 ## Integration scope
 
+### Token checker
+
+The read-only checker accepts a Robinhood mainnet address. It reports the mint authority, the authority that can grant that permission again, and possible upgrade paths. Each check is tied to a block. Known implementations are recognized by runtime code. For other contracts, getter responses, role memberships and proxy storage are evidence for a review. An unrecognized permission model stays unresolved.
+
 The token needs a transferable minting role. A third-party token may have other minters, a role administrator, a proxy or an upgrade path. Those authorities must be inspected for that token individually. The demonstration controller authorizes minting on a single token. Its policy includes the chain, controller, token, recipient, amount, sequential nonce and expiry.
 
 The operator still supplies the ECDSA half of the new policy. Its wallet alone loses the power to mint. This demonstration uses two different signing keys on the release machine. A production integration should place them under independent custody. This immutable controller has no recovery, key rotation, role handback or proxy upgrade mechanism.

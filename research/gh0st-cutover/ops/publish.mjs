@@ -25,6 +25,7 @@ const profile = {
   label: 'Cutover',
   root,
   filenames: ['index.html', 'cutover.css', 'cutover.js', 'diagram.js', 'mark.svg', 'proof.json',
+    'authority.js', 'authority-ui.js', 'authority-code.js', 'authority-chain.js',
     'fonts/editorial.woff2', 'fonts/grotesk.woff2', 'fonts/mono.woff2', 'fonts/font-licenses.txt'],
   validate
 };
