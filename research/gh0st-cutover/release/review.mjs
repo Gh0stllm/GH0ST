@@ -6,7 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {Transaction,formatEther} from 'ethers';
-import {chainId,owner,root,secure,save,load,exists,keystore,checkSigned,getRpc} from './common.mjs';
+import {chainId,owner,root,secure,save,load,exists,keystore,checkSigned,getRpc,withHistoricalState} from './common.mjs';
 import {describe,prepare,preflight} from './plan.mjs';
 import {execute} from './run.mjs';
 
@@ -43,7 +43,10 @@ async function serve(rpc,p){
         if(route==='')return send(200,page(p),'text/html; charset=utf-8');
         if(route==='ethers.js')return send(200,fs.readFileSync(bundle),'text/javascript');
         if(route==='review.js')return send(200,fs.readFileSync(new URL('./review.js',import.meta.url)),'text/javascript');
-        if(route==='status')return send(200,{state:progress,signed:exists('funding'),message:labels[progress]||progress});
+        if(route==='status'){
+          const state=fs.existsSync(proofFile)?'verified':progress;
+          return send(200,{state,signed:exists('funding'),message:labels[state]||state});
+        }
         assert(active(),'This funding review has already been signed or superseded.');
         if(route==='plan')return send(200,{...describe(p),unsigned:p.unsigned});
         if(route==='keystore'&&req.headers['sec-fetch-site']==='same-origin'&&req.headers['sec-fetch-dest']==='empty'){await preflight(rpc,p);return send(200,keystore());}
@@ -65,7 +68,7 @@ async function serve(rpc,p){
 async function main(){
   secure();const mode=process.argv[2]||'status';assert(['status','prepare','refresh','review','execute'].includes(mode));
   if(mode==='status'){console.log(JSON.stringify({state:fs.existsSync(proofFile)?'verified':exists('funding')?'signed':exists('plan')?'review-ready':'unprepared',...(fs.existsSync(proofFile)?{transactions:readProof().transactions.map(({id,hash})=>({id,hash})),feeEth:readProof().feeEth}:{})}));return;}
-  const rpc=await getRpc();
+  const rpc=withHistoricalState(await getRpc());
   if(mode==='execute'){const hash=process.argv[3]||null;if(hash)assert(/^0x[a-f0-9]{64}$/.test(hash));const proof=await execute(rpc,hash,s=>console.log('Cutover stage',s));console.log(JSON.stringify({state:'verified',feeEth:proof.feeEth}));return;}
   assert(!exists('funding'),'The signed funding plan already exists. Reconcile instead of opening a new review.');
   const p=await prepare(rpc,mode==='refresh');console.log(JSON.stringify(describe(p)));

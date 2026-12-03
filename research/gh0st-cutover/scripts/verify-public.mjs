@@ -14,7 +14,29 @@ const tokenABI = new Interface(demo.abi), gateABI = new Interface(gate.abi);
 const verifier = getAddress('0x891B273174f1F29653841Ff209111227cc3b7d72');
 const verifierHash = '0x9ed2ceb8a9955d15daa587e02902db5ad391916861ff3d4da59b72feaa796700';
 const units = 10n ** 18n;
-const provider = new JsonRpcProvider(process.env.ROBINHOOD_MAINNET_RPC_URL || 'https://rpc.mainnet.chain.robinhood.com');
+// Some Robinhood gateways keep receipts after pruning the execution state used by eth_call.
+async function archiveFor(record) {
+  const candidates = [
+    process.env.ROBINHOOD_MAINNET_RPC_URL,
+    'https://rpc.mainnet.chain.robinhood.com',
+    'https://robinhood.drpc.org',
+    'https://robinhood.api.pocket.network'
+  ];
+  const first = record.transactions.find(tx => tx.id === 'token');
+  assert(first, 'Missing token deployment receipt.');
+  for (const url of new Set(candidates.filter(Boolean))) {
+    const rpc = new JsonRpcProvider(url, 4663, { staticNetwork:true, batchMaxCount:1 });
+    try {
+      assert.equal(BigInt(await rpc.send('eth_chainId',[])),4663n);
+      const block = await rpc.getBlock(first.blockNumber);
+      assert.equal(block?.hash,first.blockHash);
+      assert.equal(await rpc.getCode(record.token, first.blockNumber),'0x'+demo.evm.deployedBytecode.object);
+      return rpc;
+    } catch { rpc.destroy(); }
+  }
+  throw new Error('Unable to read the token deployment state. Supply a Robinhood archive endpoint via ROBINHOOD_MAINNET_RPC_URL.');
+}
+const provider = await archiveFor(proof);
 const ids = ['funding','token','controller','baseline','handoff','rejected','dual','refund'];
 const addr = (actual, expected) => assert.equal(getAddress(actual), getAddress(expected));
 
