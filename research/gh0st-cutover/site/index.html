@@ -2,21 +2,52 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d100f">
-<meta name="description" content="Check who can mint a Robinhood token, restore its mint role or upgrade its contract. Follow a two-key mint handoff on Robinhood mainnet.">
+<meta name="description" content="Review two-key controls for Robinhood contract upgrades, mint roles, fees and emergency reopening. Check an existing token and inspect Cutover’s mint handoff.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com https://robinhood.drpc.org https://robinhood.api.pocket.network https://sourcify.dev https://robinhoodchain.blockscout.com; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>GH0ST Cutover · Mint authority</title>
+<title>GH0ST Cutover · Contract permissions</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="cutover.css">
-<script defer src="diagram.js"></script><script defer src="cutover.js"></script><script type="module" src="authority-ui.js"></script>
+<script defer src="diagram.js"></script><script defer src="cutover.js"></script><script type="module" src="authority-ui.js"></script><script type="module" src="controls-ui.js"></script><script type="module" src="controls-wallet.js"></script>
 </head><body><a class="skip" href="#checker">Skip to the contract checker</a>
 <div class="shell">
-<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#checker">Checker</a><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
+<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#controls">Controls</a><a href="#checker">Checker</a><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
 <main>
 <section class="hero" aria-labelledby="title">
-<div class="intro"><p class="eyeline">Mint authority <span> / </span> Robinhood 4663</p><h1 id="title">Cutover<span>.</span></h1>
-<p class="lede">Trace who controls a token’s supply. See how one Robinhood token moved its mint permission from a single wallet to two keys.</p>
-<div class="hero-actions"><a class="cta" href="#checker">Check your token</a><a class="text-link" href="#handoff">Inspect the handoff</a></div></div>
+<div class="intro"><p class="eyeline">Contract permissions <span> / </span> Robinhood 4663</p><h1 id="title">Cutover<span>.</span></h1>
+<p class="lede">Move sensitive contract decisions under two keys. Check an existing token or prepare an action for a Cutover controller.</p>
+<div class="hero-actions"><a class="cta" href="#controls">Review an action</a><a class="text-link" href="#checker">Check your token</a></div></div>
 <figure class="instrument" aria-label="Illustration of two signature paths converging on the mint controller"><div class="art-grid"></div><canvas id="diagram" aria-hidden="true"></canvas><figcaption><span><i></i> Wallet signature</span><span><i></i> Post-quantum signature</span></figcaption></figure>
 </section>
+<section id="controls" class="case controls" aria-labelledby="controls-title">
+<div class="heading"><div><p class="kicker">Policy controls</p><h2 id="controls-title">Review an action</h2></div><p class="state" id="controls-proof-state" role="status">Loading controls evidence</p></div>
+<div class="control-tabs" role="tablist" aria-label="Contract controls">
+<button type="button" role="tab" id="control-tab-upgrade" data-policy="upgrade" aria-selected="true" aria-controls="control-panel">Upgrades</button>
+<button type="button" role="tab" id="control-tab-role" data-policy="role" aria-selected="false" aria-controls="control-panel" tabindex="-1">Mint roles</button>
+<button type="button" role="tab" id="control-tab-fee" data-policy="fee" aria-selected="false" aria-controls="control-panel" tabindex="-1">Protocol fees</button>
+<button type="button" role="tab" id="control-tab-emergency" data-policy="emergency" aria-selected="false" aria-controls="control-panel" tabindex="-1">Emergency</button>
+</div>
+<div class="control-grid" role="tabpanel" id="control-panel" aria-labelledby="control-tab-upgrade">
+<div class="control-intro"><h3 id="control-name">Approve an upgrade</h3>
+<p id="control-explanation" class="body">Review the exact implementation, runtime code hash and initialization call before authorizing a change.</p>
+<p class="control-requirement" id="control-requirement">Wallet + post-quantum signature</p>
+<div class="control-receipts" id="control-receipts"></div></div>
+<form id="control-form" novalidate>
+<div class="control-fields" id="control-scope">
+<label>Controller address<input name="controller" type="text" autocomplete="off" spellcheck="false" placeholder="0x…" required></label>
+<label>Managed proxy address<input name="proxy" type="text" autocomplete="off" spellcheck="false" placeholder="0x…" required></label>
+</div>
+<div id="control-action-fields" class="control-fields"></div>
+<div id="control-window" class="control-fields">
+<label>Controller nonce<input type="text" name="nonce" inputmode="numeric" autocomplete="off" placeholder="Current nonce" required></label>
+<label>Expiry in UTC<input type="datetime-local" name="expiry" step="1" required></label>
+</div>
+<div class="control-prefill"><button id="control-read-state" type="button">Read current controller values</button><button id="control-read-hash" type="button">Use onchain implementation hash</button></div>
+<p class="control-help" id="control-help">Use a compatible Cutover deployment on Robinhood mainnet. Exporting a draft costs no gas. <a href="https://github.com/Gh0stllm/GH0ST/blob/research/gh0st-cutover/research/gh0st-cutover/controls/OPERATORS.md">Operator instructions</a></p>
+<button class="control-prepare" type="submit">Prepare review</button>
+<div id="control-message" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="control-draft" hidden><div class="draft-head"><h4>Unsigned action</h4><div><button type="button" id="control-copy">Copy JSON</button><button type="button" id="control-export">Download JSON</button></div></div><pre id="control-json" tabindex="0" aria-label="Unsigned action JSON"></pre></div>
+</form></div>
+<div id="controls-wallet-mount"></div>
+<noscript><p class="body">Enable JavaScript to prepare an action or view its mainnet receipts.</p></noscript></section>
 <section id="checker" class="case checker" aria-labelledby="checker-title">
 <div class="checker-entry">
 <div><h2 id="checker-title">Can my token use Cutover?</h2><p class="body">Check who can mint, who can restore that permission, and whether an upgrade could bypass both keys.</p></div>
