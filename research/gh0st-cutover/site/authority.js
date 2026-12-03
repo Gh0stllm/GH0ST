@@ -1,5 +1,6 @@
 // Public, read-only policy interpretation. Getter or ABI names alone never establish enforcement.
 import { collectAuthority } from './authority-chain.js';
+import { assessControlsAuthority } from './controls-authority.js';
 import { classifyRuntime, CUTOVER_CONTROLLER_TOKEN } from './authority-code.js';
 
 const explorer = 'https://robin.etherscan.io';
@@ -173,6 +174,8 @@ export function interpretAuthority(f,{profile,minterProfile,implementation,abi}=
 export async function assessToken(address,{signal}={}) {
   const f=await collectAuthority(address,{signal});
   if(!f.contract) throw Error('This address has no deployed contract on Robinhood Chain.');
+  const controls=await assessControlsAuthority(f,{signal});
+  if(controls)return controls;
   const [profile,minterProfile,implementation]=await Promise.all([classifyRuntime(f.code),
     f.minterCode ? classifyRuntime(f.minterCode) : null,
     f.proxy.implementationCode ? classifyRuntime(f.proxy.implementationCode) : null]);
