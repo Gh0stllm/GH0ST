@@ -5,7 +5,7 @@ A Robinhood Chain vault that requires a wallet signature and a hash-based post-q
 ## How it works
 
 1. A single project deployment creates the factory and its direct SLH-DSA-SHA2-128s verifier. The factory has no administrator.
-2. A user calls `createVault(pqPublicKey, recipients, perTransactionCap, dailyCap)` with zero value. The caller becomes the vault’s ECDSA owner. The `VaultCreated` event identifies the new vault. `isVault(address)` checks its origin.
+2. A user calls `createVault(pqPublicKey, recipients, perTransactionCap, dailyCap)` with zero value from their ECDSA wallet. The caller becomes the vault’s signer. A contract account such as a Safe cannot supply the ECDSA signature for its own address. The `VaultCreated` event identifies the new vault. `isVault(address)` checks its origin.
 3. ETH sent to the vault becomes its balance. Sending ERC-20s or NFTs can permanently strand them. Keys, verifier, recipients and spending limits are fixed, and losing either key can permanently lock ETH.
 4. Both keys authorize the same recipient, amount, next sequential nonce and expiry. EIP-712 binds that payment to this chain and vault. Anyone can submit the signed payment and sponsor gas. The vault verifies both signatures, checks the available balance and limits, sends ETH, and emits `PaymentExecuted`.
 5. One daily allowance becomes available at midnight UTC. Payments just before and after midnight may use consecutive days’ allowances.
@@ -13,6 +13,8 @@ A Robinhood Chain vault that requires a wallet signature and a hash-based post-q
 The contracts have received local testing and target-chain simulation. An independent security audit remains outstanding. The two keys protect the vault payment path. Chain governance, consensus and users’ other wallets retain their own security assumptions. [Threat model](docs/THREAT_MODEL.md)
 
 ## Gas and verification
+
+The factory and its shared verifier were deployed in [one Robinhood mainnet transaction](https://robin.etherscan.io/tx/0xa9ae7286580343c778725ff637f183e42bec9fdd477c130ade41c6156b445d54), at block 128,807,440. The receipt records 1,313,939 gas and a fee of 0.000026741286528 ETH. The release checked the factory's verifier address and both deployed programs against the compiled artifacts. [Deployment evidence](reports/mainnet-deployment.json)
 
 The [Robinhood mainnet gas report](reports/mainnet-gas.json) records the block, exact deployment-data hash, gas price and estimates for project deployment, creation of a one-recipient vault and a first dual-signed payment. A correct signature pair and an altered post-quantum signature serve as positive and negative controls. These are unsigned RPC simulations. User operations use temporary code, balances and storage representing the new vault. A mainnet deployment requires a successful public receipt.
 
