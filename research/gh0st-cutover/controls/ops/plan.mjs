@@ -86,7 +86,7 @@ export async function prepare(rpc,journal,refresh=false){
       }
       const localGas=BigInt(rc.gasUsed),gas=rhGas??localGas;
       s.localGas=String(localGas);s.gasEstimate=String(gas);
-      s.gasBasis=s.rejection?'Local mined revert; matching Robinhood call checked':'Robinhood eth_estimateGas with temporary state'+(isDual?' and a disposable PQ signature':'');
+      s.gasBasis=journal.scope==='fixture'?'Isolated local receipt':s.rejection?'Local mined revert; matching Robinhood call checked':'Robinhood eth_estimateGas with temporary state'+(isDual?' and a disposable PQ signature':'');
       s.gasLimit=String(reserve(gas>localGas?gas:localGas)+ (s.rejection?14000n:0n));
       s.expectedState=await snapshot(local,p,s,'latest');
     }
