@@ -1,7 +1,7 @@
 // Independently reconstruct the handoff using public receipts, compiled code and historical state.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { AbiCoder, Contract, Interface, JsonRpcProvider, ZeroAddress, concat, getAddress, getBytes, id, keccak256,
+import { AbiCoder, Contract, Interface, JsonRpcProvider, ZeroAddress, concat, getAddress, getBytes, id, keccak256, parseEther,
   verifyTypedData } from 'ethers';
 import { slh_dsa_sha2_128s as slh } from '@noble/post-quantum/slh-dsa.js';
 
@@ -48,13 +48,27 @@ try {
     assert.equal(receipt.gasPrice, BigInt(r.effectiveGasPriceWei));
     assert.equal(receipt.fee, BigInt(r.feeWei));
     addr(tx.from, r.id === 'funding' ? proof.owner : proof.oldWallet);
+    addr(tx.from,r.from);
+    if (tx.to === null) assert.equal(r.to,null); else addr(tx.to,r.to);
     if (!['funding','refund'].includes(r.id)) assert.equal(tx.value, 0n);
     chain[r.id] = {tx, receipt, block};
     totalFee += receipt.fee;
   }
   assert.equal(totalFee, BigInt(proof.feeWei));
+  assert.equal(parseEther(proof.feeEth),totalFee);
   addr(chain.funding.tx.to, proof.oldWallet);
-  if (chain.refund) addr(chain.refund.tx.to, proof.owner);
+  assert.equal(chain.funding.tx.value,BigInt(proof.fundingWei));
+  assert.equal(chain.funding.tx.data,proof.commitment);
+  if (chain.refund) {
+    addr(chain.refund.tx.to, proof.owner);
+    assert.equal(chain.refund.tx.data,'0x');
+  }
+  const returned=chain.refund?.tx.value??0n;
+  assert.equal(returned, BigInt(proof.returnedWei));
+  const residual=await provider.getBalance(proof.oldWallet,previous.blockNumber);
+  assert.equal(residual, BigInt(proof.residualWei));
+  assert.equal(chain.funding.tx.value,returned+residual+totalFee-chain.funding.receipt.fee);
+  assert.equal(chain.funding.tx.value+chain.funding.receipt.fee-returned,BigInt(proof.netMainWalletDebitWei));
   const { token, controller, oldWallet, recipient } = proof;
   addr(chain.token.receipt.contractAddress, token);
   addr(chain.controller.receipt.contractAddress, controller);
@@ -63,6 +77,10 @@ try {
     [token, oldWallet, proof.pqPublicKey, verifier]);
   assert.equal(chain.controller.tx.data, concat(['0x' + gate.evm.bytecode.object, constructor]));
   assert.equal(keccak256(await provider.getCode(verifier, chain.dual.block.number)), verifierHash);
+  const tokenCode=await provider.getCode(token,chain.dual.block.number);
+  assert.equal(tokenCode,'0x'+demo.evm.deployedBytecode.object);
+  assert.equal(keccak256(tokenCode),proof.tokenCodeHash);
+  assert.equal(keccak256(await provider.getCode(controller,chain.dual.block.number)),proof.controllerCodeHash);
   const vault = new Contract(token, tokenABI, provider), policy = new Contract(controller, gateABI, provider);
   const mint = tokenABI.encodeFunctionData('mint', [recipient, units]);
   for (const step of ['baseline','rejected']) {
@@ -91,6 +109,8 @@ try {
   addr(instruction.recipient,recipient); assert.equal(instruction.amount,units); assert.equal(instruction.nonce,0n);
   assert(BigInt(chain.dual.block.timestamp)<=instruction.expiry);
   const blockTag=chain.dual.block.number;
+  assert.equal(await vault.symbol({blockTag}),proof.tokenSymbol);
+  assert.equal(await vault.decimals({blockTag}),18n);
   const digest=await policy.mintDigest(instruction.toArray(),{blockTag});
   assert.equal(digest,proof.mintDigest);
   assert.equal(await policy.pqPublicKey({blockTag}),proof.pqPublicKey);

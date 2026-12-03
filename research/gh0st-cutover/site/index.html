@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d100f">
+<meta name="description" content="Follow a demo token's mint authority from a wallet to a dual-signature controller on Robinhood Chain. Inspect the transactions, the token supply and the gas paid.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>GH0ST Cutover · Mint authority</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="cutover.css">
+<script defer src="diagram.js"></script><script defer src="cutover.js"></script>
+</head><body><a class="skip" href="#handoff">Skip to the handoff</a>
+<div class="shell">
+<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div class="intro"><p class="eyeline">Mint authority <span> / </span> Robinhood 4663</p><h1 id="title">Cutover<span>.</span></h1>
+<p class="lede">Follow one token as its mint permission moves from a wallet to a controller that requires two signatures.</p>
+<a class="cta" href="#handoff">Inspect the handoff</a></div>
+<figure class="instrument" aria-label="Illustration of two signature paths converging on the mint controller"><div class="art-grid"></div><canvas id="diagram" aria-hidden="true"></canvas><figcaption><span><i></i> Wallet signature</span><span><i></i> Post-quantum signature</span></figcaption></figure>
+</section>
+<section class="token-strip" aria-label="Token contract"><div><p class="key">Demonstration token</p><strong>GH0ST Cutover Demo <span class="small-symbol">CUTDEMO</span></strong></div><div><p class="key">Same token throughout</p><div id="token-address">Awaiting deployment receipt</div></div></section>
+<section id="handoff" class="case"><div class="heading"><div><p class="kicker">Authority trace</p><h2>The handoff</h2></div><p class="state" id="state" role="status">Loading evidence</p></div>
+<div class="trace-layout"><div class="stage-list" role="tablist" aria-label="Handoff stages" aria-orientation="vertical">
+<button role="tab" aria-selected="true" aria-controls="stage" id="tab-handoff" data-step="handoff"><span class="seq">01</span><span>Transfer the role</span><i></i></button>
+<button role="tab" aria-selected="false" aria-controls="stage" id="tab-rejected" tabindex="-1" data-step="rejected"><span class="seq">02</span><span>Try the old wallet</span><i></i></button>
+<button role="tab" aria-selected="false" aria-controls="stage" id="tab-dual" tabindex="-1" data-step="dual"><span class="seq">03</span><span>Mint with both keys</span><i></i></button></div>
+<article id="stage" role="tabpanel" tabindex="0" aria-labelledby="tab-handoff"><div class="stage-top"><p class="key" id="stage-caption">Role transfer</p><span id="stage-result">Awaiting receipt</span></div>
+<h3 id="stage-title">Change who can mint.</h3><p id="stage-copy" class="body">The wallet transfers its mint permission to the controller. The token keeps its address and its supply.</p>
+<dl id="stage-data" class="data"></dl><div id="stage-link"></div></article></div>
+</section>
+<section id="gas" class="case"><div class="heading"><div><p class="kicker">Transaction ledger</p><h2>Gas &amp; fees</h2></div><a href="proof.json" class="text-link">Open proof JSON</a></div>
+<p class="body" id="gas-summary">Receipt gas and ETH fees appear here when the mainnet demonstration is verified.</p>
+<div id="gas-table"></div></section>
+<section id="authority" class="case"><div class="heading"><div><p class="kicker">Contract permissions</p><h2>Who holds the keys?</h2></div></div>
+<div class="actors"><div><h3>Demo token</h3><p class="body">This experiment uses CUTDEMO, a dedicated mintable token. Its single minter can grant the role to a new address.</p><div id="actor-token"></div></div><div><h3>Mint controller</h3><p class="body">The controller checks the wallet and SLH-DSA signatures over the same mint request. Its interface exposes no function to reassign the role.</p><div id="actor-controller"></div></div><div><h3>Verifier</h3><p class="body">GH0ST Guard’s shared Robinhood verifier checks the hash-based post-quantum signature onchain.</p><a class="text-link" href="https://repo.sourcify.dev/4663/0x891B273174f1F29653841Ff209111227cc3b7d72" rel="noopener noreferrer">Verified verifier source</a></div></div>
+<p class="scope">The demonstration concerns CUTDEMO’s mint permission. Robinhood’s transaction and settlement rules apply throughout.</p></section>
+</main><footer><a class="brand" href="/"><img src="mark.svg" alt="" width="24" height="24">GH0ST</a><a href="/guard/">GH0ST Guard</a><a href="#title">Back to top</a></footer></div></body></html>

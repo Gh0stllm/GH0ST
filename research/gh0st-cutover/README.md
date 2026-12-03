@@ -14,3 +14,19 @@ The project uses a dedicated demonstration token, a disposable operator and the 
 ## Integration scope
 
 The token needs a transferable minting role. A third-party token may have other minters, a role administrator, a proxy or an upgrade path. Those authorities must be inspected for that token individually. The demonstration controller authorizes minting on a single token. Its policy includes the chain, controller, token, recipient, amount, sequential nonce and expiry.
+
+The operator still supplies the ECDSA half of the new policy. Its wallet alone loses the power to mint. This demonstration uses two different signing keys on the release machine. A production integration should place them under independent custody. This immutable controller has no recovery, key rotation, role handback or proxy upgrade mechanism.
+
+## Inspect the evidence
+
+The [public viewer](https://gh0st.fyi/cutover/) shows the before-and-after addresses, mint permission, supply and gas. A pending state means the site is still waiting for a checked receipt bundle.
+
+The [local rehearsal](reports/local-rehearsal.json) covers 22 checks. The [mainnet gas review](reports/mainnet-gas-review.json) separates Robinhood estimates from the local gas measurement for the deliberately reverted call. That failed call still incurs a transaction fee.
+
+With Node.js 22.12 or later, run the following from this directory. For older historical state, use an archive endpoint via `ROBINHOOD_MAINNET_RPC_URL`. The public checker reads a receipt bundle and public RPC data without signing a transaction.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+node scripts/verify-public.mjs
+```
