@@ -17,6 +17,15 @@ The project uses a dedicated demonstration token, a disposable operator and the 
 
 The read-only checker accepts a Robinhood mainnet address. It reports the mint authority, the authority that can grant that permission again, and possible upgrade paths. Each check is tied to a block. Known implementations are recognized by runtime code. For other contracts, getter responses, role memberships and proxy storage are evidence for a review. An unrecognized permission model stays unresolved.
 
+Open the [token checker](https://gh0st.fyi/cutover/#checker) and paste an address or select an example. The browser queries public Robinhood providers. No wallet connection or network fee is required.
+
+- **CUTDEMO** demonstrates a sole minter that verifies both signatures. The checker compares both deployed programs and confirms that the controller points to the requested token.
+- **$GH0ST** uses the verified Pons launcher implementation. Only the documented immutable address operands may vary for a template match. This code can burn tokens after deployment but cannot mint more.
+- **USDG** demonstrates an external supply-control contract and a separately authorized implementation upgrade. The specialized findings require the matching proxy and implementation. The checker reads the policy addresses at the selected block. [Robinhood token directory](https://docs.robinhood.com/chain/contracts/)
+- **Other contracts** are checked for minter, ownership and role signals, ERC-1967 implementation, admin and beacon slots, and the standard minimal proxy. Listed members are checked with `hasRole`. The checker bounds member enumeration and treats indexed grants as candidates. An empty proxy slot or an unrecognized mint interface cannot rule out custom code.
+
+The [live check results](reports/checker-mainnet.json) include block hashes and the addresses returned for each example. To reproduce the checks from this directory, run `node --test test/authority*.test.mjs` and `node scripts/check-live-authority.mjs`. The latter reads the current chain and will flag changes to the example tokens.
+
 The token needs a transferable minting role. A third-party token may have other minters, a role administrator, a proxy or an upgrade path. Those authorities must be inspected for that token individually. The demonstration controller authorizes minting on a single token. Its policy includes the chain, controller, token, recipient, amount, sequential nonce and expiry.
 
 The operator still supplies the ECDSA half of the new policy. Its wallet alone loses the power to mint. This demonstration uses two different signing keys on the release machine. A production integration should place them under independent custody. This immutable controller has no recovery, key rotation, role handback or proxy upgrade mechanism.

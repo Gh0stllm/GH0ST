@@ -9,6 +9,7 @@ const root = fileURLToPath(new URL('../site/', import.meta.url));
 const base = 'https://cutover.example/cutover/';
 const demo = '0xbE1952466e8778A84804531D0D3e944F3A69CC71';
 const platform = '0x2eb2849cDE7957b86d0dFD4B59e450a9F9D15559';
+const usdg = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
 const unknown = '0x' + '11'.repeat(20);
 const failing = '0x' + '22'.repeat(20);
 const delayed = '0x' + '33'.repeat(20);
@@ -76,6 +77,9 @@ try {
     await page.evaluate(()=>window.releaseRequest());
     await page.waitForFunction(()=>document.querySelector('#checker-results').getAttribute('aria-busy')==='false');
     assert.equal(await results.locator('.checker-meta a').first().textContent(),platform);
+    await page.getByRole('button',{name:'USDG',exact:true}).click();
+    await results.waitFor({state:'visible'});
+    assert.equal(await results.locator('.checker-meta a').first().textContent(),usdg);
     await check(failing);
     await status.filter({hasText:'no deployed contract'}).waitFor();
     assert.equal(await results.isVisible(),false);

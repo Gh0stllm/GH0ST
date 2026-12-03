@@ -1,0 +1,238 @@
+{
+  "network": "Robinhood mainnet",
+  "chainId": 4663,
+  "checkedAt": "2026-12-03T11:19:54.324Z",
+  "noCodeAddressRejected": true,
+  "results": [
+    {
+      "label": "CUTDEMO",
+      "address": "0xbe1952466e8778a84804531d0d3e944f3a69cc71",
+      "blockNumber": 128941086,
+      "blockHash": "0xfdb6d631139108bb175b79804309b790c9acdde687e28261cc21ce7a33f8ddcc",
+      "summary": "Cutover is already active. The sole minter requires a wallet signature and a post-quantum signature for the same mint.",
+      "cards": [
+        {
+          "title": "Who can mint?",
+          "status": "Two keys required",
+          "description": "Only this controller can mint. It verifies both signatures before calling the token.",
+          "addresses": [
+            {
+              "label": "Current minter",
+              "address": "0x15261fceb1ac565d0b4782f010eafa22e1507a59"
+            }
+          ],
+          "sources": [
+            {
+              "label": "Reviewed contract source",
+              "url": "https://github.com/Gh0stllm/GH0ST/blob/1f4010f49b4d260a20d6b28048b91f9261acd054/research/gh0st-cutover/contracts/CutoverMintController.sol"
+            }
+          ]
+        },
+        {
+          "title": "Who can give the role back?",
+          "status": "No handback path",
+          "description": "Only the current minter can transfer the role. The controller exposes no way to make that transfer.",
+          "addresses": [],
+          "sources": [
+            {
+              "label": "Reviewed contract source",
+              "url": "https://github.com/Gh0stllm/GH0ST/blob/1f4010f49b4d260a20d6b28048b91f9261acd054/research/gh0st-cutover/contracts/CutoverDemoToken.sol"
+            }
+          ]
+        },
+        {
+          "title": "Can an upgrade bypass both keys?",
+          "status": "No contract upgrade path",
+          "description": "The token and its mint controller are direct deployments. The controller also checks the verifier’s code hash on every mint.",
+          "addresses": [],
+          "sources": [
+            {
+              "label": "Reviewed contract source",
+              "url": "https://github.com/Gh0stllm/GH0ST/blob/1f4010f49b4d260a20d6b28048b91f9261acd054/research/gh0st-cutover/contracts/CutoverMintController.sol"
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "label": "$GH0ST",
+      "address": "0x2eb2849cde7957b86d0dfd4b59e450a9f9d15559",
+      "blockNumber": 128941121,
+      "blockHash": "0x4f5112838adbbee4804623400f9d1702be99d71d740eff35533645282c4c958b",
+      "summary": "This token has no mint role to move to Cutover. Its supply was issued when it was created.",
+      "cards": [
+        {
+          "title": "Who can mint?",
+          "status": "No further minting",
+          "description": "The reviewed launcher code issues the supply in the constructor. Holders may burn their tokens.",
+          "addresses": [],
+          "sources": [
+            {
+              "label": "Reviewed contract source",
+              "url": "https://sourcify.dev/server/v2/contract/4663/0x7163aE1B5AeA2f09EBc609C52b4dcAc0a7a4bC2d?fields=all"
+            }
+          ]
+        },
+        {
+          "title": "Who can give the role back?",
+          "status": "No role to grant",
+          "description": "The token has no function that can create or restore mint permission.",
+          "addresses": [],
+          "sources": []
+        },
+        {
+          "title": "Can an upgrade bypass both keys?",
+          "status": "No token upgrade path",
+          "description": "The matched token is deployed directly and its code provides no upgrade mechanism.",
+          "addresses": [],
+          "sources": []
+        }
+      ],
+      "notes": []
+    },
+    {
+      "label": "USDG",
+      "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+      "blockNumber": 128941136,
+      "blockHash": "0x61fb37274aabb8d1536da7f2c6619733144aac1898c596f79573e54d2cefc937",
+      "summary": "This implementation uses an external supply-control contract and has a separate upgrade authority. A mint-role handoff alone would leave that upgrade path in place.",
+      "cards": [
+        {
+          "title": "Who can mint?",
+          "status": "External mint policy",
+          "description": "The mint function asks the supply-control contract whether this caller can mint this amount to this recipient. Listed callers may have individual restrictions.",
+          "addresses": [
+            {
+              "label": "Supply-control contract",
+              "address": "0xdf5fff9cb88b3cab50572fae73e2eb08599d25d4"
+            },
+            {
+              "label": "Reported supply controller",
+              "address": "0xf845a0a05cbd91ac15c3e59d126de5dfbc2aabb7"
+            },
+            {
+              "label": "Reported supply controller",
+              "address": "0x2fb074fa59c9294c71246825c1c9a0c7782d41a4"
+            },
+            {
+              "label": "Reported supply controller",
+              "address": "0x0d54755f5106bfdb43f7a35f5d49a23f940628d1"
+            },
+            {
+              "label": "Reported supply controller",
+              "address": "0x835e20da02d830d6074ca2341e2928f438121691"
+            },
+            {
+              "label": "Reported supply controller",
+              "address": "0xb1d84e3fe81ed394677fda105bf966288287d656"
+            }
+          ],
+          "sources": [
+            {
+              "label": "Verified USDG implementation",
+              "url": "https://repo.sourcify.dev/4663/0x68184c449e1a8f34fa18d289737129fd27b66f8f"
+            }
+          ]
+        },
+        {
+          "title": "Who can give the role back?",
+          "status": "Manager-role administrator found",
+          "description": "The external policy reports a supply-controller manager role. The administrator below holds the role that can grant that manager role under standard access control. Review the policy contract for other paths to restore minting.",
+          "addresses": [
+            {
+              "label": "Supply-control contract",
+              "address": "0xdf5fff9cb88b3cab50572fae73e2eb08599d25d4"
+            },
+            {
+              "label": "Confirmed manager-role administrator",
+              "address": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+            }
+          ],
+          "sources": [
+            {
+              "label": "Verified USDG implementation",
+              "url": "https://repo.sourcify.dev/4663/0x68184c449e1a8f34fa18d289737129fd27b66f8f"
+            }
+          ]
+        },
+        {
+          "title": "Can an upgrade bypass both keys?",
+          "status": "Upgrade can change mint rules",
+          "description": "The current implementation grants upgrades and changes to its delegated functions to DEFAULT_ADMIN_ROLE. Its holder can replace the mint rules. The signing policy of that holder needs separate verification.",
+          "addresses": [
+            {
+              "label": "Confirmed default administrator",
+              "address": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+            },
+            {
+              "label": "Current implementation",
+              "address": "0x68184c449e1a8f34fa18d289737129fd27b66f8f"
+            }
+          ],
+          "sources": [
+            {
+              "label": "Verified USDG implementation",
+              "url": "https://repo.sourcify.dev/4663/0x68184c449e1a8f34fa18d289737129fd27b66f8f"
+            }
+          ]
+        }
+      ],
+      "notes": []
+    },
+    {
+      "label": "Robinhood WETH",
+      "address": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+      "blockNumber": 128941181,
+      "blockHash": "0x3cb624a869af154536f90e1f12f52f7f822dbf88e70027bdd0c5ed70ee87e1e3",
+      "summary": "Review the mint rules and the upgrade authority before a handoff. Both can affect issuance.",
+      "cards": [
+        {
+          "title": "Who can mint?",
+          "status": "Mint authority unresolved",
+          "description": "The available evidence does not establish who can issue new tokens. Its verified interface includes bridgeMint(), deposit().",
+          "addresses": [],
+          "sources": [
+            {
+              "label": "Matching contract interface",
+              "url": "https://repo.sourcify.dev/4663/0xc6b81b429797e0f555440b70cd99e032d7ae947e"
+            }
+          ]
+        },
+        {
+          "title": "Who can give the role back?",
+          "status": "Grant authority unresolved",
+          "description": "No supported role-admin relationship could be established. The contract may use a separate manager or custom permission logic.",
+          "addresses": [],
+          "sources": []
+        },
+        {
+          "title": "Can an upgrade bypass both keys?",
+          "status": "Potential upgrade bypass",
+          "description": "A standard proxy slot points to an implementation or beacon. If the upgrade authority can replace the active logic independently, it can change the mint rules.",
+          "addresses": [
+            {
+              "label": "Implementation",
+              "address": "0xc6b81b429797e0f555440b70cd99e032d7ae947e"
+            },
+            {
+              "label": "Proxy admin slot",
+              "address": "0xa3acd31afb851b4eb9dad00f5204c01d924267df"
+            },
+            {
+              "label": "Reported proxy admin owner",
+              "address": "0x2a153c6a1b66dbc930a8d7017230ab0253005c09"
+            }
+          ],
+          "sources": [
+            {
+              "label": "ERC-1967 proxy slots",
+              "url": "https://eips.ethereum.org/EIPS/eip-1967"
+            }
+          ]
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
