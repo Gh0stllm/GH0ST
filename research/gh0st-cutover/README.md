@@ -19,6 +19,17 @@ The operator still supplies the ECDSA half of the new policy. Its wallet alone l
 
 ## Inspect the evidence
 
+### Robinhood mainnet
+
+The [CUTDEMO token](https://robin.etherscan.io/address/0xbE1952466e8778A84804531D0D3e944F3A69CC71) kept the same address through all four steps. The new [mint controller](https://robin.etherscan.io/address/0x15261FCEB1ac565d0b4782f010eafa22e1507a59) holds its sole mint role.
+
+| Confirmed transaction | Receipt status | Gas used |
+| --- | --- | ---: |
+| [Original wallet mints one CUTDEMO](https://robin.etherscan.io/tx/0xd5ddb890868b61d458f353c1caa6ed1b511932df8df4bb8b07782b2a64f837be) | Succeeded | 72,794 |
+| [Original wallet hands off the mint role](https://robin.etherscan.io/tx/0xa2a81776606027f5c29a8bf0d24193caec0238112289b876efdd075a24064c2d) | Succeeded | 30,482 |
+| [Original wallet repeats the same mint](https://robin.etherscan.io/tx/0x2d6d0539eabf87a0401acbca57e96aadbdb684bc05c113f53ea657569caa5f5b) | Reverted | 26,574 |
+| [Controller mints one CUTDEMO with both signatures](https://robin.etherscan.io/tx/0xa87dd88bc1878cf06f7742496e5c025c3119b003bd6342f579adfbd59b4c6cc0) | Succeeded | 1,503,708 |
+
 The [public viewer](https://gh0st.fyi/cutover/) shows the before-and-after addresses, mint permission, supply and gas. A pending state means the site is still waiting for a checked receipt bundle.
 
 The [local rehearsal](reports/local-rehearsal.json) covers 22 checks. The [mainnet gas review](reports/mainnet-gas-review.json) separates Robinhood estimates from the local gas measurement for the deliberately reverted call. That failed call still incurs a transaction fee.
