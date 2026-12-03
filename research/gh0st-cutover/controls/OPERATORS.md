@@ -16,3 +16,12 @@ Dual-signature actions share one sequential nonce and include an expiry, Robinho
 An existing project must expose compatible upgrade, role, fee and emergency controls, or use a separately reviewed adapter. Inventory the accounts that can replace the implementation, grant permissions, or override fees and pause state. Assign the intended powers to the controller and verify the old authority's access at the final block. A project that has permanently removed a permission cannot recreate it by installing Cutover.
 
 The demo uses an isolated token. A production project should place the classical signer and the post-quantum signer under separate custody. This controller uses fixed keys and has no recovery backdoor.
+
+## Review and use an action
+
+Export a draft from [Cutover controls](https://gh0st.fyi/cutover/#controls). Use Node.js 22.12 or later and the package's locked dependencies. Run these commands from the Cutover package. The operator tool reads Robinhood state and checks the controller runtime, token binding, verifier, nonce, expiry and upgrade code hash before returning a digest.
+
+1. Run `node controls/operator.mjs inspect draft.json`. Check the returned target, parameters, signer addresses and digest. The wallet signer can sign the returned `typedData` using EIP-712. Save its 65-byte signature as a quoted JSON string in `wallet-signature.json`, or as `{"digest":"…","signature":"…"}`.
+2. On the post-quantum signer's own machine, review the same draft and run `node controls/operator.mjs pq-sign draft.json /path/to/restricted-key APPROVED_DIGEST > pq-signature.json`. Supply the digest you reviewed. The key file must be owner-readable only and contain a 64-byte SLH-DSA-SHA2-128s secret key as hex with the 0x prefix. Only the signature leaves that machine.
+3. Run `node controls/operator.mjs assemble draft.json wallet-signature.json pq-signature.json`. The tool checks both signatures and simulates the call before printing the transaction and a current gas estimate. A relayer can submit the resulting calldata. Treat unexpired signatures as approvals that any relayer can use.
+4. For the responder's emergency pause, use `node controls/operator.mjs assemble draft.json`. Only the configured responder can send the resulting transaction. Drafts to reopen include the pause epoch and require both signatures.
