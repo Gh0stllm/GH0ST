@@ -2,20 +2,32 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d100f">
-<meta name="description" content="Follow a demo token's mint authority from a wallet to a dual-signature controller on Robinhood Chain. Inspect the transactions, the token supply and the gas paid.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Check who can mint a Robinhood token, restore its mint role or upgrade its contract. Follow a two-key mint handoff on Robinhood mainnet.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://rpc.mainnet.chain.robinhood.com https://robinhood.drpc.org https://robinhood.api.pocket.network https://sourcify.dev https://robinhoodchain.blockscout.com; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>GH0ST Cutover · Mint authority</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="cutover.css">
-<script defer src="diagram.js"></script><script defer src="cutover.js"></script>
-</head><body><a class="skip" href="#handoff">Skip to the handoff</a>
+<script defer src="diagram.js"></script><script defer src="cutover.js"></script><script type="module" src="authority-ui.js"></script>
+</head><body><a class="skip" href="#checker">Skip to the contract checker</a>
 <div class="shell">
-<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
+<header><a href="/" class="brand"><img src="mark.svg" alt="" width="31" height="31">GH0ST<span> / </span>Cutover</a><nav aria-label="Site"><a href="#checker">Checker</a><a href="#handoff">Handoff</a><a href="#gas">Gas</a><a class="mono guard" href="/guard/">Guard</a></nav></header>
 <main>
 <section class="hero" aria-labelledby="title">
 <div class="intro"><p class="eyeline">Mint authority <span> / </span> Robinhood 4663</p><h1 id="title">Cutover<span>.</span></h1>
-<p class="lede">Follow one token as its mint permission moves from a wallet to a controller that requires two signatures.</p>
-<a class="cta" href="#handoff">Inspect the handoff</a></div>
+<p class="lede">Trace who controls a token’s supply. See how one Robinhood token moved its mint permission from a single wallet to two keys.</p>
+<div class="hero-actions"><a class="cta" href="#checker">Check your token</a><a class="text-link" href="#handoff">Inspect the handoff</a></div></div>
 <figure class="instrument" aria-label="Illustration of two signature paths converging on the mint controller"><div class="art-grid"></div><canvas id="diagram" aria-hidden="true"></canvas><figcaption><span><i></i> Wallet signature</span><span><i></i> Post-quantum signature</span></figcaption></figure>
+</section>
+<section id="checker" class="case checker" aria-labelledby="checker-title">
+<div class="checker-entry">
+<div><h2 id="checker-title">Can my token use Cutover?</h2><p class="body">Check who can mint, who can restore that permission, and whether an upgrade could bypass both keys.</p></div>
+<form id="checker-form" novalidate>
+<label for="checker-address">Robinhood Chain contract address</label>
+<div class="checker-field"><input id="checker-address" type="text" name="address" placeholder="0x…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="checker-message"><button id="checker-submit" type="submit">Check token</button></div>
+<div class="checker-examples"><span>Try a token</span><button type="button" data-address="0x2eb2849cDE7957b86d0dFD4B59e450a9F9D15559">$GH0ST</button><button type="button" data-address="0xbE1952466e8778A84804531D0D3e944F3A69CC71">Cutover demo</button></div>
+<p id="checker-message" role="status" aria-live="polite" aria-atomic="true"></p>
+<noscript><p class="body">Enable JavaScript to read contract permissions from Robinhood Chain.</p></noscript>
+</form></div>
+<div id="checker-results" role="region" aria-label="Contract permission results" aria-busy="false" hidden></div>
 </section>
 <section class="token-strip" aria-label="Token contract"><div><p class="key">Demonstration token</p><strong>GH0ST Cutover Demo <span class="small-symbol">CUTDEMO</span></strong></div><div><p class="key">Same token throughout</p><div id="token-address">Awaiting deployment receipt</div></div></section>
 <section id="handoff" class="case"><div class="heading"><div><p class="kicker">Authority trace</p><h2>The handoff</h2></div><p class="state" id="state" role="status">Loading evidence</p></div>
