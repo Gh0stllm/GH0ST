@@ -1,0 +1,18 @@
+# Operating Cutover controls
+
+Cutover has four policies for a compatible project contract on Robinhood mainnet. A wallet signature and an SLH-DSA-SHA2-128s signature authorize the same action under the same controller. Emergency pause is the one responder action. Reopening requires both keys.
+
+| Policy | Approved fields | Effect |
+| --- | --- | --- |
+| Upgrade | Target, next implementation, hash of its deployed code, hash of the initialization calldata | The target upgrades to the approved implementation and executes that initialization. |
+| Mint-role grant or removal | Target, fixed mint role, member address, grant or remove | Changes that account's mint permission. |
+| Protocol fees | Target, fee in basis points, recipient | Changes the transfer fee and destination together. The controller limits the rate to 100 basis points (1%). |
+| Emergency response | Responder address for immediate pause. Both signatures approve the target and the current pause epoch to reopen. | A new pause invalidates an approval issued for a previous pause. |
+
+Dual-signature actions share one sequential nonce and include an expiry, Robinhood chain ID and controller address. Each signature covers a specific action. Upgrading a token authorizes code that can change how its storage and permissions work. Review the exact implementation and initialization before approval. The demo checks that balances and supply are preserved for its V1-to-V2 change.
+
+## Adoption
+
+An existing project must expose compatible upgrade, role, fee and emergency controls, or use a separately reviewed adapter. Inventory the accounts that can replace the implementation, grant permissions, or override fees and pause state. Assign the intended powers to the controller and verify the old authority's access at the final block. A project that has permanently removed a permission cannot recreate it by installing Cutover.
+
+The demo uses an isolated token. A production project should place the classical signer and the post-quantum signer under separate custody. This controller uses fixed keys and has no recovery backdoor.
