@@ -213,9 +213,10 @@ export async function publishRoute(profile, action, id) {
       const api = await session();
       const { head } = await site(api);
       const base = await baseState(api, head);
-      console.log(JSON.stringify({ base: head, domain, context: base.context, files: Object.keys(base.files).length,
-        functions: Object.keys(base.functions), [slug]: Object.keys(base.files).filter(path => path.startsWith(prefix)) }));
-      return;
+      const inventory = { base: head, domain, context: base.context, files: Object.keys(base.files).length,
+        functions: Object.keys(base.functions), [slug]: Object.keys(base.files).filter(path => path.startsWith(prefix)) };
+      console.log(JSON.stringify(inventory));
+      return inventory;
     }
     check(['preview', 'publish'].includes(action) && idPattern.test(id),
       'Use preview <current-production-id> or publish <verified-preview-id>.');

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { publishRoute } from '../../site-release/overlay.mjs';
 
 const root = new URL('../', import.meta.url);
-const [action, id, ...extra] = process.argv.slice(2);
-assert.equal(extra.length, 0, 'Unexpected publication arguments.');
 
 async function validate(get) {
   const bytes = get('proof.json');
@@ -20,11 +20,18 @@ async function validate(get) {
   assert(bytes.equals(report), 'Site proof must equal the verified mainnet report byte for byte.');
 }
 
-publishRoute({
+const profile = {
   slug: 'cutover',
   label: 'Cutover',
   root,
   filenames: ['index.html', 'cutover.css', 'cutover.js', 'diagram.js', 'mark.svg', 'proof.json',
     'fonts/editorial.woff2', 'fonts/grotesk.woff2', 'fonts/mono.woff2', 'fonts/font-licenses.txt'],
   validate
-}, action, id).catch(error => { console.error(error.message); process.exitCode = 1; });
+};
+
+export const publishCutover = (action, id) => publishRoute(profile, action, id);
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const [action, id, ...extra] = process.argv.slice(2);
+  assert.equal(extra.length, 0, 'Unexpected publication arguments.');
+  publishCutover(action, id).catch(error => { console.error(error.message); process.exitCode = 1; });
+}
