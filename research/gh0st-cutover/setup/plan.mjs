@@ -1,10 +1,11 @@
 // Public Robinhood setup planner. Only the explicit signStep entry point requests a wallet write.
 import {
-  AbiCoder, Interface, ZeroAddress, concat, getAddress, getBytes, getCreateAddress, hexlify,
-  isHexString, keccak256, toQuantity, toUtf8Bytes, zeroPadValue
+  AbiCoder, Interface, ZeroAddress, concat, getAddress, getCreateAddress,
+  isHexString, keccak256, toQuantity, toUtf8Bytes
 } from 'ethers';
 import {classifyRuntime} from '../site/authority-code.js';
 import {matchControls,pins} from '../site/controls-authority.js';
+import {controllerFields} from './controller-binding.mjs';
 import {reviewedOwnerMint} from './owner-mint.mjs';
 import templates from './templates.json' with {type:'json'};
 
@@ -50,25 +51,9 @@ async function anchored(rpc,b){
   const now=await blockAt(rpc,toQuantity(b.blockNumber));
   requireValue(now.blockHash===b.blockHash,'Robinhood changed the reviewed block. Check the token again.');
 }
-function controllerFields(runtime,profile){
-  const t=templates[profiles[profile].template];
-  if(!isHexString(runtime,t.bytes))return null;
-  const normalized=getBytes(runtime),fields={};
-  for(const [name,offsets] of Object.entries(t.refs)){
-    let value;
-    for(const offset of offsets){
-      const word=hexlify(normalized.slice(offset,offset+32));
-      if(value && value!==word)return null;
-      value=word;normalized.fill(0,offset,offset+32);
-    }
-    if(name==='pqPublicKey'){if(BigInt(value)===0n)return null;fields[name]=value;}
-    else{if(!/^0x0{24}/.test(value)||BigInt(value)===0n)return null;fields[name]=getAddress('0x'+value.slice(-40));}
-  }
-  return keccak256(normalized)===t.maskedHash?fields:null;
-}
 function bound(fields,token){return fields && same(fields.target||fields.token,token) && same(fields.verifier,VERIFIER);}
 function activeController(runtime,plan){
-  const f=controllerFields(runtime,plan.profile);
+  const f=controllerFields(runtime,templates[profiles[plan.profile].template]);
   return bound(f,plan.token) && same(f.ownerECDSA,plan.owner) && same(f.pqPublicKey,plan.pqPublicKey);
 }
 const control=(id,status,detail)=>({id,label:labels[id],status,detail});
@@ -116,7 +101,7 @@ async function inspectAt(rpc,token,b){
     }
     const authorityCode=await asCode(rpc,result.authority,tag);
     requireValue(isHexString(authorityCode),'Could not read the current authority.');
-    const fields=controllerFields(authorityCode,result.profile);
+    const fields=controllerFields(authorityCode,templates[profiles[result.profile].template]);
     const installed=bound(fields,token) && (result.profile!=='controls'||result.handedOff===true)
       && keccak256(await asCode(rpc,VERIFIER,tag))===verifierHash;
     result.ready=authorityCode==='0x' && result.handedOff!==true;
@@ -164,6 +149,8 @@ function buildPlan(inputs){
   const deployNonce=inputs.deployNonce,blockNumber=inputs.blockNumber;
   requireValue(Number.isSafeInteger(deployNonce)&&deployNonce>=0&&deployNonce<Number.MAX_SAFE_INTEGER&&
     Number.isSafeInteger(blockNumber)&&blockNumber>=0,'Invalid review nonce or block.');
+  const handoffNonce=inputs.handoffNonce??deployNonce+1;
+  requireValue(Number.isSafeInteger(handoffNonce)&&handoffNonce>deployNonce,'Invalid handoff nonce.');
   const controller=getCreateAddress({from:account,nonce:deployNonce});
   requireValue(![token,account,owner,VERIFIER].some(a=>same(a,controller)),'Unexpected controller address collision.');
   const cfg=profiles[profile];
@@ -171,19 +158,20 @@ function buildPlan(inputs){
   const deploy=concat([templates[cfg.template].creation,constructor]);
   const handoff=iface.encodeFunctionData(cfg.handoff,[controller]);
   const plan={version:1,chainId:CHAIN_ID,profile,token,account,owner,pqPublicKey,verifier:VERIFIER,controller,
-    deployNonce,blockNumber,blockHash:requireHash(inputs.blockHash,'original block'),
+    deployNonce,...(handoffNonce!==deployNonce+1?{handoffNonce}:{}),blockNumber,blockHash:requireHash(inputs.blockHash,'original block'),
     codeHash:requireHash(inputs.codeHash,'token code hash'),
     implementation:profile==='controls'?nonzero(inputs.implementation):null,
     implementationHash:profile==='controls'?requireHash(inputs.implementationHash,'implementation hash'):null,
     responder:profile==='controls'?nonzero(inputs.responder):null,
     steps:[{id:'deploy',to:null,data:deploy,value:'0x0',nonce:deployNonce,description:'Deploy the project controller with its two public keys.'},
-      {id:'handoff',to:token,data:handoff,value:'0x0',nonce:deployNonce+1,
+      {id:'handoff',to:token,data:handoff,value:'0x0',nonce:handoffNonce,
         description:profile==='controls'?'Hand upgrades, mint-role changes, fees and reopening to the controller.':
           'Permanently hand mint authority to the controller. Every subsequent mint needs both signatures.'}]};
   return {...plan,digest:keccak256(toUtf8Bytes(JSON.stringify(plan)))};
 }
-function checkPlan(input){
+export function checkPlan(input){
   const canonical=buildPlan(input);
+  requireValue(Object.keys(canonical).length===Object.keys(input).length,'Saved setup review has extra fields.');
   for(const key of Object.keys(canonical)) {
     requireValue(JSON.stringify(canonical[key])===JSON.stringify(input[key]),'Saved setup review changed at '+key+'. Recreate the review.');
   }
@@ -276,7 +264,15 @@ export async function verifyReceipt(rpc,input,index,transactionHash){
   requireValue(tx && same(r.transactionHash,hash) && same(r.blockHash,tx.blockHash),'Incomplete receipt or transaction inclusion evidence.');
   const b=await blockAt(rpc,r.blockNumber),tag=toQuantity(b.blockNumber);
   requireValue(same(r.blockHash,b.blockHash)&&b.blockNumber>=p.blockNumber,'Receipt block is no longer canonical.');
-  requireValue(quantity(r.status)===1,'The transaction reverted. Authority was not transferred by this transaction.');
+  requireValue(same(r.from,p.account) && (p.steps[index].to?same(r.to,p.steps[index].to):r.to==null) &&
+    quantity(tx.blockNumber)===b.blockNumber && quantity(tx.transactionIndex)===quantity(r.transactionIndex),
+    'The receipt and transaction disagree on their wallet, destination or block position.');
+  if(quantity(r.status)===0){
+    await anchored(rpc,b);
+    const error=new Error('The reviewed transaction reverted. Its nonce was consumed and its changes were rolled back.');
+    Object.assign(error,{code:'CUTOVER_MINED_REVERT',hash,...b});throw error;
+  }
+  requireValue(quantity(r.status)===1,'Robinhood did not return a recognized receipt status.');
   requireValue(activeController(await asCode(rpc,p.controller,tag),p),'The controller at the receipt block differs from the reviewed code or keys.');
   if(index===0)requireValue(same(r.contractAddress,p.controller),'Unexpected controller deployment address.');
   else{
@@ -290,6 +286,18 @@ export async function verifyReceipt(rpc,input,index,transactionHash){
   }
   await anchored(rpc,b);
   return {status:'confirmed',hash,...b,gasUsed:gasQuantity(r.gasUsed)};
+}
+// A spent handoff nonce never requires deploying another controller. Verify the exact deployment
+// and retained authority, then issue a new review for the next available handoff nonce.
+export async function resumeHandoff(rpc,input,deploymentHash){
+  const old=checkPlan(input);
+  const receipt=await verifyReceipt(rpc,old,0,deploymentHash);
+  requireValue(receipt.status==='confirmed','The original deployment receipt must be confirmed before resuming.');
+  const nonce=await availableNonce(rpc,old.account);
+  requireValue(nonce>old.steps[1].nonce,'The original handoff nonce is still available. Reconcile its wallet request first.');
+  const renewed=buildPlan({...old,handoffNonce:nonce});
+  await reviewStep(rpc,renewed,1);
+  return renewed;
 }
 // A lost wallet response does not establish whether a transaction was signed. Locate its original
 // inclusion using the authority account’s nonce, without broadcasting a replacement transaction.

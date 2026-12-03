@@ -4,6 +4,8 @@ Cutover demonstrates a mint-authority handoff on Robinhood Chain (4663). One dem
 
 ## Four administrative controls
 
+Projects can start with their existing token in the [setup wizard](https://gh0st.fyi/cutover/#setup). It checks which permissions fit, pairs two project-owned keys and gives the current administrator separate reviews for deployment and handoff. The [setup guide](setup/README.md) describes the supported token families, recovery and how to authorize the first mint.
+
 Open [Cutover controls](https://gh0st.fyi/cutover/#controls) to prepare an upgrade, grant or remove the mint role, change the transfer fee and recipient, or pause and reopen a compatible project. A draft can be exported for separate signers. The page can check the controller, simulate the exact transaction, then present it to an EVM wallet for review. The fee ceiling is 1%. The emergency responder can pause immediately, and reopening is bound to a specific pause cycle.
 
 Robinhood mainnet recorded [22 transactions](controls/reports/mainnet-proof.json) for the [CUTCTRL demonstration token](https://robin.etherscan.io/address/0xD3eB516155D9c3896025A2f8c00190dCb3334BE9). Its [controller](https://robin.etherscan.io/address/0x2D12460A20e1597c2F8E87e26cB1d6576200795d) verified five approvals signed with both ECDSA and SLH-DSA. Six deliberately unauthorized or paused operations reverted.

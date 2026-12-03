@@ -9,6 +9,9 @@
     "compile:controls": "node controls/compile.mjs",
     "test:controls": "node controls/compile.mjs && node controls/test.mjs && node --test controls/action.test.mjs controls/authority.test.mjs controls/verify-fixture.test.mjs",
     "build:controls-web": "sh web/build-controls.sh",
+    "build:setup-web": "sh web/setup-keys-build.sh && sh web/build-mint-check.sh && sh web/build-setup.sh",
+    "test:setup": "node --test setup/plan.test.mjs setup/keys.test.mjs",
+    "test:setup-project": "node --test setup/templates/match.test.mjs setup/templates/handoff.test.mjs",
     "test": "node test/cutover.mjs && node --test test/authority*.test.mjs",
     "check": "npm run compile && npm test"
   },

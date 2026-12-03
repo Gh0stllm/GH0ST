@@ -1,5 +1,5 @@
 // Public, read-only policy interpretation. Getter or ABI names alone never establish enforcement.
-import { collectAuthority } from './authority-chain.js';
+import { collectAuthority, mintEnrollmentCode } from './authority-chain.js';
 import { assessControlsAuthority } from './controls-authority.js';
 import { classifyRuntime, CUTOVER_CONTROLLER_TOKEN } from './authority-code.js';
 
@@ -171,14 +171,47 @@ export function interpretAuthority(f,{profile,minterProfile,implementation,abi}=
   return {...base,...report,notes};
 }
 
-export async function assessToken(address,{signal}={}) {
-  const f=await collectAuthority(address,{signal});
+async function projectMintAuthority(f,profile,options) {
+  const sole=profile.kind==='cutover-token';
+  if(!sole && (profile.kind!=='unknown'||!f.owner||f.proxy.effectiveImplementation||
+      f.proxy.beacon||f.proxy.cloneImplementation))return null;
+  const {reviewedOwnerMint,verifiedMintEnrollment,mintVerifier}=await import('./mint-enrollment.js');
+  if(!sole&&!reviewedOwnerMint(f.code))return null;
+  const authority=sole?f.minter:f.owner;
+  const base={address:f.address,blockNumber:f.blockNumber,blockHash:f.blockHash,notes:[]};
+  const source=[{label:'Reviewed project setup templates',url:'https://github.com/Gh0stllm/GH0ST/tree/research/gh0st-cutover/research/gh0st-cutover/setup'}];
+  let keys=null;
+  if(exists(authority)){
+    const pair=await mintEnrollmentCode(f,authority,mintVerifier(),options);
+    keys=verifiedMintEnrollment(f.address,...pair);
+  }
+  if(keys)return {...base,summary:'Cutover is active. Every mint on this token requires both project signatures.',cards:[
+    card(0,'Two keys required','The sole mint authority is a controller bound to this token. Its code verifies the wallet signature and the post-quantum signature for each mint.',
+      [item('Mint controller',authority),item('Wallet signer',keys.ownerECDSA)],source),
+    card(1,'No handback path','Only the controller holds the permission. Its code has no method to transfer that permission to a new administrator.'),
+    card(2,'No contract upgrade path','This token and its mint controller are fixed deployments. The controller checks the on-chain verifier’s code hash.')]};
+  if(sole)return {...base,...cutoverToken(f,profile,null)};
+  const renounced=f.owner==='0x'+'0'.repeat(40);
+  if(renounced)return {...base,summary:'The owner renounced minting on this directly deployed token.',cards:[
+    card(0,'Minting renounced','The only mint function requires the owner. Its owner is the zero address.',[],source),
+    card(1,'No role to grant','The code provides no way to restore ownership after renunciation.'),
+    card(2,'No contract upgrade path','The reviewed token is deployed directly and has no upgrade mechanism.')]};
+  return {...base,summary:'This reviewed owner-only mint token can use a project-specific mint controller.',cards:[
+    card(0,'Single owner minter','The reviewed code restricts minting to its owner.',[item('Current owner',authority)],source),
+    card(1,'Current owner only','Only the owner can move this mint permission by transferring ownership.'),
+    card(2,'No contract upgrade path','The token code is fixed. A contract owner can have a separate governance policy.')]};
+}
+
+export async function assessToken(address,{signal,rpc}={}) {
+  const f=await collectAuthority(address,{signal,rpc});
   if(!f.contract) throw Error('This address has no deployed contract on Robinhood Chain.');
-  const controls=await assessControlsAuthority(f,{signal});
+  const controls=await assessControlsAuthority(f,{signal,rpc});
   if(controls)return controls;
   const [profile,minterProfile,implementation]=await Promise.all([classifyRuntime(f.code),
     f.minterCode ? classifyRuntime(f.minterCode) : null,
     f.proxy.implementationCode ? classifyRuntime(f.proxy.implementationCode) : null]);
+  const project=await projectMintAuthority(f,profile,{signal,rpc});
+  if(project)return project;
   const delegate=Boolean(f.proxy.implementation || f.proxy.beacon || f.proxy.cloneImplementation);
   const abi=profile.kind==='unknown' && !(profile.runtimeSha256===usdgProxy && implementation?.runtimeSha256===usdgLogic)
     ? await interfaceAt(delegate?f.proxy.effectiveImplementation:address,delegate?f.proxy.implementationCode:f.code,signal) : null;

@@ -39,6 +39,7 @@ const profile = {
   filenames: ['index.html', 'cutover.css', 'cutover.js', 'diagram.js', 'mark.svg', 'proof.json',
     'authority.js', 'authority-ui.js', 'authority-code.js', 'authority-chain.js',
     'controls-ui.js', 'controls-read.js', 'controls-authority.js', 'controls-wallet.js', 'controls-proof.json', 'controls-licenses.txt',
+    'setup.css', 'setup-ui.js', 'keys.html', 'setup-keys.css', 'setup-keys.js', 'setup-keys-worker.js', 'mint-enrollment.js',
     'fonts/editorial.woff2', 'fonts/grotesk.woff2', 'fonts/mono.woff2', 'fonts/font-licenses.txt'],
   validate
 };

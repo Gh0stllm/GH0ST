@@ -277,3 +277,26 @@ export async function collectAuthority(input,options={}) {
   }
   throw Error('Robinhood RPC could not confirm a consistent block. Try again.');
 }
+
+// A project-specific mint controller can differ in its four immutable values. Bind the extra
+// bytecode reads to the original report's canonical block; no wallet or mutable RPC method is used.
+export async function mintEnrollmentCode(f,authority,verifier,{rpc,signal}={}){
+  const tag=hexNumber(f.blockNumber);
+  async function run(readRpc){
+    const pin=async()=>{
+      const b=await readRpc('eth_getBlockByNumber',[tag,false]);
+      if(b?.hash?.toLowerCase()!==f.blockHash||blockNumber(b.number)!==f.blockNumber)throw Error('The authority evidence block changed.');
+    };
+    if(blockNumber(await readRpc('eth_chainId',[]))!==4663)throw Error('Select Robinhood mainnet.');
+    await pin();
+    const pair=await Promise.all([authority,verifier].map(a=>readRpc('eth_getCode',[a,tag])));
+    if(pair.some(v=>bytes(v)===null))throw Error('Incomplete code response.');
+    await pin();return pair;
+  }
+  if(rpc)return run(rpc);
+  for(const endpoint of endpoints){
+    try{return await run(transport(endpoint,signal));}
+    catch{signal?.throwIfAborted();}
+  }
+  throw Error('Robinhood could not pin the mint controller and verifier. Retry this check.');
+}

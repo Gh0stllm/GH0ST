@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {ContractFactory,Interface,ZeroAddress,keccak256} from 'ethers';
 import {localEvm,deploy} from '../test/local.mjs';
 import {projectToken} from './templates/project-token.mjs';
-import {createPlan,inspectToken,reviewStep,signStep,verifyReceipt,recoverStep,VERIFIER} from './plan.mjs';
+import {createPlan,inspectToken,reviewStep,signStep,verifyReceipt,recoverStep,resumeHandoff,VERIFIER} from './plan.mjs';
+import {assessToken} from '../site/authority.js';
 
 const mint=JSON.parse(readFileSync(new URL('../artifacts/compiled.json',import.meta.url)));
 const controls=JSON.parse(readFileSync(new URL('../controls/artifacts/compiled.json',import.meta.url)));
@@ -62,6 +63,14 @@ test('project setup on an isolated Robinhood EVM',async t=>{
       const final=await inspectToken(rpc,token);
       assert.equal(final.authority,p.controller);assert.equal(final.ready,false);
       assert.equal(final.controls.filter(x=>x.status==='Already protected').length,profile==='controls'?4:1);
+      const publicChecker=await assessToken(token,{rpc});
+      assert.equal(publicChecker.cards[0].status,profile==='controls'?'Mint-role holders':'Two keys required');
+      if(profile!=='controls'){
+        assert(publicChecker.cards[0].addresses.some(x=>x.address.toLowerCase()===owner.toLowerCase()));
+        // Replacing just the verified verifier bytes prevents the positive classification.
+        const wrongVerifier=(m,args)=>m==='eth_getCode'&&args[0].toLowerCase()===VERIFIER.toLowerCase()?'0x00':rpc(m,args);
+        assert.notEqual((await assessToken(token,{rpc:wrongVerifier})).cards[0].status,'Two keys required');
+      }
       await assert.rejects(reviewStep(rpc,p,1),/authority|eligibility/);
     });
   }
@@ -76,6 +85,21 @@ test('project setup on an isolated Robinhood EVM',async t=>{
     const other=await inspectToken(rpc,address);
     assert.equal(other.ready,false);assert.equal(other.controls.length,4);
     await assert.rejects(createPlan(rpc,{token:address,account,owner,pqPublicKey:pqKey}),/review/);
+  });
+  await t.test('retain the original deployment following reverted or replaced handoff transactions',async()=>{
+    const token=await newToken('mint'),p=await createPlan(rpc,{token,account,owner,pqPublicKey:pqKey});
+    const hash=await signStep(rpc,rpc,p,0,await reviewStep(rpc,p,0));
+    await assert.rejects(resumeHandoff(rpc,p,hash),/still available/);
+    const tooLittleGas=await rpc('eth_sendTransaction',[{...base(p.steps[1]),gas:'0x59d8'}]);
+    function base(step){return {from:p.account,to:step.to,data:step.data,value:step.value};}
+    await assert.rejects(verifyReceipt(rpc,p,1,tooLittleGas),e=>e.code==='CUTOVER_MINED_REVERT' && e.hash===tooLittleGas);
+    const retry=await resumeHandoff(rpc,p,hash);
+    assert.equal(retry.controller,p.controller);assert.equal(retry.steps[1].nonce,p.steps[1].nonce+1);
+    await rpc('eth_sendTransaction',[{from:account,to:responder,value:'0x0'}]);
+    const again=await resumeHandoff(rpc,retry,hash);
+    assert.equal(again.controller,p.controller);assert.equal(again.steps[1].nonce,p.steps[1].nonce+2);
+    const finalHash=await signStep(rpc,rpc,again,1,await reviewStep(rpc,again,1));
+    assert.equal((await verifyReceipt(rpc,again,1,finalHash)).status,'confirmed');
   });
   await t.test('reauthorization, verifier identity, changed state and wrong network block writes',async()=>{
     const token=await newToken('mint'),p=await createPlan(rpc,{token,account,owner,pqPublicKey:pqKey});

@@ -26,3 +26,5 @@ for(const [mode,base,name] of [
   result[mode]={creation:'0x'+bytecode.object,bytes:runtime.object.length/2,maskedHash:keccak256('0x'+runtime.object),refs};
 }
 writeFileSync(new URL('templates.json',import.meta.url),JSON.stringify(result,null,2)+'\n');
+const {bytes,maskedHash,refs}=result.mint;
+writeFileSync(new URL('mint-controller-pin.json',import.meta.url),JSON.stringify({bytes,maskedHash,refs},null,2)+'\n');
