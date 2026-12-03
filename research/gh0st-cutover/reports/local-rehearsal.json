@@ -1,0 +1,58 @@
+{
+  "scope": "Local isolated EVM on chain ID 4663. These are simulated execution costs. No public-chain transaction was broadcast by this test.",
+  "tokenName": "GH0ST Cutover Demo",
+  "tokenSymbol": "CUTDEMO",
+  "decimals": 18,
+  "verifierCodeHash": "0x9ed2ceb8a9955d15daa587e02902db5ad391916861ff3d4da59b72feaa796700",
+  "steps": {
+    "deployToken": {
+      "status": 1,
+      "gasUsed": "425874"
+    },
+    "deployController": {
+      "status": 1,
+      "gasUsed": "505551"
+    },
+    "baseline": {
+      "status": 1,
+      "gasUsed": "70337"
+    },
+    "handoff": {
+      "status": 1,
+      "gasUsed": "28483"
+    },
+    "failedDirectMint": {
+      "status": 0,
+      "gasUsed": "24129"
+    },
+    "dualMint": {
+      "status": 1,
+      "gasUsed": "1350747"
+    }
+  },
+  "checksPassed": 22,
+  "checks": [
+    "The controller pins the token, both public signing identities and the exact deployed Robinhood verifier bytecode.",
+    "Original minter can mint exactly one CUTDEMO before handoff.",
+    "The valid controller instruction cannot mint before the role is assigned to it.",
+    "A third party cannot transfer the minter role.",
+    "The minter role cannot be assigned to the zero address.",
+    "The same token records a handoff from the original EOA to the controller.",
+    "On the same calldata, the old EOA now returns NotMinter.",
+    "Mined failing direct mint has status 0, identical sender and calldata, empty logs and unchanged balances.",
+    "The previous minter cannot reclaim the role.",
+    "The post-quantum signature alone is insufficient.",
+    "The conventional signature alone is insufficient.",
+    "An altered post-quantum signature fails.",
+    "Changing the signed recipient fails.",
+    "Changing the signed amount fails.",
+    "An out-of-order nonce fails.",
+    "An expired instruction fails.",
+    "A signature bound to another chain ID fails.",
+    "A signature bound to another controller fails.",
+    "A signature bound to another token fails.",
+    "An independent relayer executes both real signatures and the same token mints exactly one more CUTDEMO.",
+    "Replaying the executed signed mint fails.",
+    "Standard ERC-20 transfer and allowance operations preserve supply."
+  ]
+}
