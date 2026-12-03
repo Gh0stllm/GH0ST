@@ -2,6 +2,12 @@
 
 Cutover demonstrates a mint-authority handoff on Robinhood Chain (4663). One demonstration token keeps its address while its only minting permission moves from a wallet to a controller. Each subsequent mint through the controller needs both EIP-712 ECDSA and SLH-DSA-SHA2-128s approval of the same instruction.
 
+## Four administrative controls
+
+Open [Cutover controls](https://gh0st.fyi/cutover/#controls) to prepare an upgrade, grant or remove the mint role, change the transfer fee and recipient, or pause and reopen a compatible project. A draft can be exported for separate signers. The page can check the controller, simulate the exact transaction, then present it to an EVM wallet for review. The fee ceiling is 1%. The emergency responder can pause immediately, and reopening is bound to a specific pause cycle.
+
+The controls suite uses a separate demonstration token (CUTCTRL). The original CUTDEMO handoff and its receipt history remain accessible below. The public controls panel identifies whether independently checked mainnet receipts are available. See the [operator instructions](controls/OPERATORS.md), [policy contracts](controls/contracts), [local checks](controls/reports/local.json) and [Robinhood gas review](controls/reports/mainnet-gas-review.json).
+
 ## What to look for
 
 1. The original minter creates a demonstration unit.

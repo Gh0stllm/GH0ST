@@ -7,6 +7,18 @@ import { publishRoute } from '../../site-release/overlay.mjs';
 const root = new URL('../', import.meta.url);
 
 async function validate(get) {
+  const controlsBytes=get('controls-proof.json');
+  const controls=JSON.parse(controlsBytes);
+  if(controls.status==='pending') {
+    assert.deepEqual(controls,{schemaVersion:1,suite:'cutover-controls',status:'pending',chainId:4663});
+  } else {
+    assert.equal(controls.status,'verified');
+    assert.equal(controls.scope,'mainnet');
+    assert.equal(controls.schemaVersion,1);
+    assert.equal(controls.chainId,4663);
+    assert.equal(controls.suite,'cutover-controls');
+    assert(controlsBytes.equals(await readFile(new URL('controls/reports/mainnet-proof.json',root))),'Published controls evidence must match the checked mainnet report.');
+  }
   const bytes = get('proof.json');
   const proof = JSON.parse(bytes);
   assert.equal(proof.schemaVersion, 1);
@@ -26,6 +38,7 @@ const profile = {
   root,
   filenames: ['index.html', 'cutover.css', 'cutover.js', 'diagram.js', 'mark.svg', 'proof.json',
     'authority.js', 'authority-ui.js', 'authority-code.js', 'authority-chain.js',
+    'controls-ui.js', 'controls-read.js', 'controls-wallet.js', 'controls-proof.json', 'controls-licenses.txt',
     'fonts/editorial.woff2', 'fonts/grotesk.woff2', 'fonts/mono.woff2', 'fonts/font-licenses.txt'],
   validate
 };

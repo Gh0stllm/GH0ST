@@ -1,0 +1,163 @@
+{
+  "scope": "Local isolated EVM rehearsal with the Robinhood verifier runtime. Gas values are local measurements.",
+  "chainId": 4663,
+  "verifierCodeHash": "0x9ed2ceb8a9955d15daa587e02902db5ad391916861ff3d4da59b72feaa796700",
+  "checks": [
+    "Initial proxy holds 1000 CUTCTRL at the original address with no mint-role holders granted at construction.",
+    "Sole authority moved to the immutable four-policy controller.",
+    "Former authority cannot upgrade.",
+    "Former authority cannot hand the controller back.",
+    "Upgrade requires the ECDSA signature.",
+    "Upgrade requires the SLH-DSA signature.",
+    "Substituting initializer calldata invalidates the approval.",
+    "Code hash must match the implementation actually deployed.",
+    "An address without code cannot become the implementation.",
+    "Substituting the implementation address and matching hash invalidates the approval.",
+    "Expired approvals are refused.",
+    "The signatures bind the address.",
+    "The signatures bind the chain.",
+    "The signatures bind the controller.",
+    "Rejected V2 initialization propagates.",
+    "Failed initialization leaves the previous implementation and authority nonce unchanged.",
+    "The same proxy and holder retain supply, balance and allowance after V2 runs its exact initializer.",
+    "The original upgrade cannot be replayed.",
+    "Former admin cannot call the initializer.",
+    "Direct role regrant by former admin is refused.",
+    "Changing the role recipient invalidates approvals.",
+    "An approval for grant cannot be used for revocation.",
+    "Signing an admin role cannot authorize a mint role.",
+    "Granted minter successfully minted one CUTCTRL.",
+    "Revocation prevents the same wallet from minting.",
+    "Former admin cannot set fees directly.",
+    "Fees beyond the one percent ceiling are rejected.",
+    "Fee recipients must be nonzero.",
+    "Fee bps cannot be substituted.",
+    "Fee recipient cannot be redirected.",
+    "50 bps on 100 CUTCTRL delivered 99.5 to the recipient and 0.5 to the signed fee destination.",
+    "Former admin cannot use the separate responder key.",
+    "Duplicate pause cannot advance the incident number.",
+    "Paused transfers revert.",
+    "Allowances cannot move tokens during a pause.",
+    "The emergency responder cannot reopen the token.",
+    "Reopen is restricted to the current incident.",
+    "Responder plus wallet signature alone cannot reopen.",
+    "Reopening resumed transfers, preserved the fee rule, and conserved total token supply.",
+    "Approval for an earlier incident cannot reopen a new one even with the correct next nonce.",
+    "A changed verifier cannot pass the approval check."
+  ],
+  "transactions": [
+    {
+      "label": "deploy ControlsTokenV1",
+      "status": 1,
+      "gasUsed": "507012"
+    },
+    {
+      "label": "deploy ControlsTokenV2",
+      "status": 1,
+      "gasUsed": "555478"
+    },
+    {
+      "label": "deploy ControlsProxy",
+      "status": 1,
+      "gasUsed": "764104"
+    },
+    {
+      "label": "deploy ControlsController",
+      "status": 1,
+      "gasUsed": "1269809"
+    },
+    {
+      "label": "handoff",
+      "status": 1,
+      "gasUsed": "37171"
+    },
+    {
+      "label": "former admin upgrade rejected",
+      "status": 0,
+      "gasUsed": "25057"
+    },
+    {
+      "label": "failed initialization rolls back",
+      "status": 0,
+      "gasUsed": "1391907"
+    },
+    {
+      "label": "dual approved upgrade",
+      "status": 1,
+      "gasUsed": "1380345"
+    },
+    {
+      "label": "former admin grant rejected",
+      "status": 0,
+      "gasUsed": "24224"
+    },
+    {
+      "label": "dual approved mint grant",
+      "status": 1,
+      "gasUsed": "1323852"
+    },
+    {
+      "label": "grantee mints",
+      "status": 1,
+      "gasUsed": "43566"
+    },
+    {
+      "label": "dual approved mint revocation",
+      "status": 1,
+      "gasUsed": "1350607"
+    },
+    {
+      "label": "mint after revocation rejected",
+      "status": 0,
+      "gasUsed": "31562"
+    },
+    {
+      "label": "former admin fee rejected",
+      "status": 0,
+      "gasUsed": "24070"
+    },
+    {
+      "label": "dual approved fee",
+      "status": 1,
+      "gasUsed": "1327241"
+    },
+    {
+      "label": "fee-bearing transfer",
+      "status": 1,
+      "gasUsed": "83685"
+    },
+    {
+      "label": "emergency responder pauses",
+      "status": 1,
+      "gasUsed": "50222"
+    },
+    {
+      "label": "transfer during pause rejected",
+      "status": 0,
+      "gasUsed": "29535"
+    },
+    {
+      "label": "single-key reopen rejected",
+      "status": 0,
+      "gasUsed": "23737"
+    },
+    {
+      "label": "dual approved reopening",
+      "status": 1,
+      "gasUsed": "1336660"
+    },
+    {
+      "label": "transfer after reopening",
+      "status": 1,
+      "gasUsed": "49473"
+    }
+  ],
+  "finalDemonstration": {
+    "totalSupply": "1001",
+    "initialHolder": "891",
+    "recipient": "109.45",
+    "feeRecipient": "0.55",
+    "feeBps": 50,
+    "authorizedActions": 5
+  }
+}

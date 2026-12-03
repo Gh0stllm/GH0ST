@@ -6,6 +6,9 @@
   "type": "module",
   "scripts": {
     "compile": "node scripts/compile.mjs",
+    "compile:controls": "node controls/compile.mjs",
+    "test:controls": "node controls/compile.mjs && node controls/test.mjs && node --test controls/action.test.mjs",
+    "build:controls-web": "sh web/build-controls.sh",
     "test": "node test/cutover.mjs && node --test test/authority*.test.mjs",
     "check": "npm run compile && npm test"
   },
