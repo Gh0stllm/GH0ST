@@ -33,6 +33,6 @@ These are tested properties, **not formally proved properties**. The current tes
 - Both the copied public-key material and signature are public. This is authorisation, not encryption or confidentiality.
 - The SHA-256 verifier is an unaudited research implementation. Passing official vector samples does not make it FIPS validated. No "AI-proof" or whole-chain quantum-security claim is justified.
 
-## Next gates
+## Remaining review work
 
-Review cryptographic port and dependencies; broaden independent and stateful testing; formally specify and check selected contract invariants; simulate the exact signed transaction on the intended chain with verified caps and fee accounting; prepare a tiny, capped testnet-only demonstration with safe key custody and an explicit recovery decision. Keep live GL3 infrastructure unchanged throughout.
+The Robinhood release adds a public factory that creates the exact verifier in its constructor, shares it across vaults, and binds each new vault to its creator. The public mainnet RPC has simulated a complete signed payment with temporary vault state. Independent review of the verifier, payment invariants and production signing environment remains outstanding. There is no key recovery.
