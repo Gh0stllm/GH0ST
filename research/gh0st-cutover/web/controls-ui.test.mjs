@@ -123,6 +123,11 @@ try {
   const verified=actual||proof;
   const {page,context}=await pageWith(verified,390);
   assert.equal(await page.locator('#controls-proof-state').innerText(),'Mainnet controls verified');
+  await page.locator('#controls-ledger summary').click();
+  const links=page.locator('#controls-ledger tbody a');
+  assert.equal(await links.count(),verified.transactions.length);
+  assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(n=>n.href)),verified.transactions.map(t=>'https://robin.etherscan.io/tx/'+t.hash));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.equal(await page.locator('#control-receipts li').count(),2);
   await page.getByRole('button',{name:'Use these demo addresses'}).click();
   assert.equal(await page.locator('[name=controller]').inputValue(),verified.addresses.controller);

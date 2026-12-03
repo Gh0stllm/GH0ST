@@ -8,6 +8,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODUL
 const root = fileURLToPath(new URL('../site/', import.meta.url));
 const base = 'https://cutover.example/cutover/';
 const demo = '0xbE1952466e8778A84804531D0D3e944F3A69CC71';
+const controlsProof = JSON.parse(await fs.readFile(path.join(root,'controls-proof.json'),'utf8'));
 const platform = '0x2eb2849cDE7957b86d0dFD4B59e450a9F9D15559';
 const usdg = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
 const unknown = '0x' + '11'.repeat(20);
@@ -60,7 +61,11 @@ try {
     await check('0x123');
     assert.equal(await input.getAttribute('aria-invalid'),'true');
     assert.deepEqual(await page.evaluate(()=>window.checkerCalls),[]);
-    await page.getByRole('button',{name:'Cutover demo'}).click();
+    await page.getByRole('button',{name:'CUTCTRL · full controls'}).click();
+    await results.waitFor({state:'visible'});
+    assert.equal(await input.inputValue(),controlsProof.addresses.proxy);
+    assert.equal(await results.locator('.checker-meta a').first().textContent(),controlsProof.addresses.proxy);
+    await page.getByRole('button',{name:'CUTDEMO · mint only'}).click();
     await results.waitFor({state:'visible'});
     assert.equal(await input.inputValue(),demo);
     assert.equal(await results.locator('article').count(),3);

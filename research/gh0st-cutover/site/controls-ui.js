@@ -97,6 +97,38 @@ function node(tag,text,css) {
   return el;
 }
 
+function showLedger() {
+  const ledger=byId('controls-ledger');
+  ledger.hidden=!proof;
+  if(!proof)return;
+  const labels=new Map([
+    ['funding','Fund demo wallet'],['deployV1','Deploy version 1'],['deployV2','Deploy version 2'],
+    ['deployProxy','Deploy managed proxy'],['deployController','Deploy two-key controller'],['handoff','Transfer control'],
+    ...Object.values(policies).flatMap(policy=>policy.receipts),['refund','Return unused funding']
+  ]);
+  const fee=wei=>{
+    const amount=String(wei).padStart(19,'0');
+    const fraction=amount.slice(-18).replace(/0+$/,'');
+    return amount.slice(0,-18)+(fraction?'.'+fraction:'');
+  };
+  const count=x=>Number(x).toLocaleString('en-US');
+  byId('controls-ledger-title').textContent='All '+proof.transactions.length+' controls transactions';
+  byId('controls-ledger-total').textContent=count(proof.transactions.reduce((total,row)=>total+BigInt(row.gasUsed),0n))+' gas used · '+fee(proof.feeWei)+' ETH in network fees';
+  const table=node('table',undefined,'tx-table');
+  table.setAttribute('aria-label','Full controls transaction ledger on Robinhood mainnet');
+  const head=table.createTHead().insertRow();
+  for(const title of ['Transaction','Outcome','Gas used','Fee (ETH)']){
+    const th=node('th',title);th.scope='col';head.append(th);
+  }
+  const body=table.createTBody();
+  for(const tx of proof.transactions){
+    const row=body.insertRow(),link=node('a',labels.get(tx.id));link.href=explorer+'/tx/'+tx.hash;
+    row.insertCell().append(link);row.insertCell().textContent=tx.status===1?'Confirmed':'Rejected';
+    row.insertCell().textContent=count(tx.gasUsed);row.insertCell().textContent=fee(tx.feeWei);
+  }
+  byId('controls-ledger-rows').replaceChildren(table);
+}
+
 function showEvidence() {
   const area = byId('control-receipts'), state = byId('controls-proof-state');
   area.replaceChildren();
@@ -365,3 +397,4 @@ try {
   proofState=proof?'verified':'pending';
 } catch {proofState='error';}
 showEvidence();
+showLedger();

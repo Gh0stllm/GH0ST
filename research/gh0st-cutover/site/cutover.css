@@ -113,4 +113,11 @@
 .control-review-data:empty { display:none; }
 .control-signatures { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
 .control-wallet-feedback { min-height:1.5em;color:var(--sub);font-size:.9rem;overflow-wrap:anywhere; }
+.controls-ledger { border-top:1px solid var(--line);margin-top:24px;padding:14px 0;min-width:0; }
+.controls-ledger summary { color:var(--pale);font:.9rem/1.5 var(--mono);cursor:pointer; }
+.control-ledger-total { margin:12px 0 3px;color:var(--sub);font:.81rem/1.55 var(--mono);overflow-wrap:anywhere; }
+.controls-ledger .tx-table { margin-top:4px;table-layout:fixed; }
+.controls-ledger .tx-table :is(td,th) { overflow-wrap:anywhere; }
+.controls-ledger .tx-table :is(td,th):first-child { width:45%; }
+@media(max-width:500px) { .controls-ledger .tx-table :is(td,th):first-child { width:32%; } .controls-ledger .tx-table :is(td,th):last-child { width:29%; } }
 @media(max-width:680px) { .control-signatures { grid-template-columns:1fr; } }
