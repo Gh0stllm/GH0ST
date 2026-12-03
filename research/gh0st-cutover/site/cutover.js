@@ -132,6 +132,9 @@
         const {p}=record;receiptState='Mainnet receipts verified';
         $('state').classList.add('live');$('token-address').replaceChildren(link(p.token,'address',p.token,'address'));
         $('actor-token').append(link('Inspect token contract','address',p.token));$('actor-controller').append(link('Inspect mint controller','address',p.controller));renderGas();
+      }else{
+        $('gas-summary').textContent='Estimated network fees for the full demonstration were 0.00005089107744 ETH at Robinhood block 128,833,183. The final fees will appear here after the receipts are verified.';
+        $('gas-review').hidden=false;
       }
     }catch{record=null;receiptState='Proof unavailable';$('token-address').textContent='Verified token address unavailable';$('gas-summary').textContent='A consistent receipt file is required to display gas and fees.';}
     $('state').textContent=receiptState;renderStage();
