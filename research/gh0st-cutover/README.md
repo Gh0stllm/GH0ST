@@ -30,7 +30,9 @@ The [CUTDEMO token](https://robin.etherscan.io/address/0xbE1952466e8778A84804531
 | [Original wallet repeats the same mint](https://robin.etherscan.io/tx/0x2d6d0539eabf87a0401acbca57e96aadbdb684bc05c113f53ea657569caa5f5b) | Reverted | 26,574 |
 | [Controller mints one CUTDEMO with both signatures](https://robin.etherscan.io/tx/0xa87dd88bc1878cf06f7742496e5c025c3119b003bd6342f579adfbd59b4c6cc0) | Succeeded | 1,503,708 |
 
-The [public viewer](https://gh0st.fyi/cutover/) shows the before-and-after addresses, mint permission, supply and gas. A pending state means the site is still waiting for a checked receipt bundle.
+The [public viewer](https://gh0st.fyi/cutover/) and [receipt bundle](reports/mainnet-proof.json) trace the same recipient balance from zero to one, through the rejected mint, then to two CUTDEMO. The independent checker verified all eight receipts, both signatures, the role error and the supply as recorded at each block. Both contracts also matched the compiled runtime at their [deployment blocks](reports/mainnet-bytecode-verification.json).
+
+The full run used 2,651,225 gas and paid 0.000053152081864 ETH in fees. The [refund](https://robin.etherscan.io/tx/0x290102269e33b52a0ce385debb295a0c507a377bd7d91197b10e9d28e234de43) returned 0.000074803415874 ETH to the funding wallet. The dedicated wallet retained 0.00000004889325 ETH, leaving the funding wallet with a net debit of 0.000053200975114 ETH.
 
 The [local rehearsal](reports/local-rehearsal.json) covers 22 checks. The [mainnet gas review](reports/mainnet-gas-review.json) separates Robinhood estimates from the local gas measurement for the deliberately reverted call. That failed call still incurs a transaction fee.
 

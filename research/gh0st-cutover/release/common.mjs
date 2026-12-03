@@ -54,6 +54,35 @@ export async function getRpc(){
     try{if(Number(await rpc('eth_chainId'))===chainId)return rpc;}catch{}
   }throw Error('Robinhood mainnet 4663 unavailable.');
 }
+// Some sequencer RPCs retain receipts after pruning historical EVM state. Only public,
+// mined-block state reads may use an archive. All writes stay on the original provider.
+export function withHistoricalState(primary,fetcher=fetch){
+  const checked=new Map(), pinned=new Map(), archives=['https://robinhood.drpc.org','https://robinhood.api.pocket.network'];
+  async function readArchive(url,method,params){
+    const response=await fetcher(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+    if(!response.ok)throw Error('Archive HTTP '+response.status);
+    const body=await response.json();if(body.error){const e=Error('Archive read failed');e.revert=typeof body.error.data==='string'?body.error.data:body.error.data?.data;throw e;}
+    assert(Object.hasOwn(body,'result'));return body.result;
+  }
+  return async(method,params=[])=>{
+    const historical=['eth_getBalance','eth_getCode','eth_call'].includes(method)&&params.length===2&&/^0x[0-9a-f]+$/i.test(params[1]);
+    if(!historical)return primary(method,params);
+    const tag=params[1];
+    if(!checked.has(tag)){
+      try{return await primary(method,params);}catch(e){if(!/historical state|missing trie node|state.*(pruned|unavailable)/i.test(e.rpcMessage||''))throw e;}
+      const block=await primary('eth_getBlockByNumber',[tag,false]);assert(block?.hash,'Primary has no canonical block');checked.set(tag,block.hash);
+    }
+    for(const url of archives){
+      try{
+        const key=url+'@'+tag;
+        if(!pinned.has(key))pinned.set(key,Promise.all([readArchive(url,'eth_chainId',[]),readArchive(url,'eth_getBlockByNumber',[tag,false])]).then(([id,block])=>{assert(Number(id)===chainId&&block?.hash===checked.get(tag),'Archive canonical block differs');}).catch(e=>{pinned.delete(key);throw e;}));
+        await pinned.get(key);
+        return await readArchive(url,method,params);
+      }catch(e){if(e.revert?.length>=10)throw e;}
+    }
+    throw Error('Canonical historical state unavailable for '+method+' at '+tag);
+  };
+}
 export function art(name){const build=JSON.parse(fs.readFileSync(path.join(root,'artifacts','compiled.json'),'utf8'));for(const [p,cs] of Object.entries(build.contracts))if(p.startsWith('contracts/')&&cs[name])return cs[name];throw Error('Missing artifact '+name);}
 export function asRequest(tx){return {from:tx.from,to:tx.to||undefined,data:tx.data,value:Q(tx.value)};}
 export function checkSigned(raw,unsigned,expected){const tx=Transaction.from(raw);assert(tx.isSigned()&&tx.from===expected&&tx.unsignedSerialized===unsigned&&tx.chainId===4663n,'Signed bytes do not match the reviewed transaction.');return tx;}

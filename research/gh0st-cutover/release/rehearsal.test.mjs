@@ -27,6 +27,7 @@ test('one funding review runs all six steps, refunds and reconciles idempotently
   await local('evm_setAccountCode',[C.verifier,source]);
   async function rpc(method,params=[]){
     if(method==='debug_traceCall')throw Error('trace unavailable in offline test');
+    if(method==='eth_gasPrice'&&C.exists('signed-refund'))return toQuantity(BigInt(await local(method))*11n/10n);
     if(method==='eth_getBlockByNumber'&&params[0]!=='latest'&&params[0]!=='pending'){
       const b=await local(method,params);if(!b&&BigInt(params[0])===BigInt(await local('eth_blockNumber'))+1n)await local('evm_mine');return b||local(method,params);
     }
@@ -47,6 +48,10 @@ test('one funding review runs all six steps, refunds and reconciles idempotently
   const proof=await R.execute(rpc);assert.deepEqual(proof.transactions.map(r=>r.status),[1,1,1,1,1,0,1,1]);
   assert.equal(proof.snapshots.dual.totalSupplyWei,String(2n*10n**18n));assert.equal(proof.rejectedReason,'NotMinter()');
   assert.equal(BigInt(proof.netMainWalletDebitWei),BigInt(proof.feeWei)+BigInt(proof.residualWei));
+  const original=Transaction.from(C.load('signed-refund').raw),revision=C.load('signed-refund-dynamic'),settled=Transaction.from(revision.raw);
+  assert.equal(revision.previousUnbroadcast,original.hash);assert.equal(C.exists('attempt-'+original.hash.slice(2)),false);
+  assert.equal(settled.hash,proof.transactions.at(-1).hash);assert.equal(settled.nonce,original.nonce);assert.equal(settled.to,funding.address);
+  assert(settled.maxFeePerGas<=BigInt(p.maxFeeWei)&&settled.gasLimit<=BigInt(p.refundGasLimit));
   assert.equal((await R.execute(rpc)).transactions.at(-1).hash,proof.transactions.at(-1).hash);
  }finally{await env.disconnect();await fs.rm(folder,{recursive:true,force:true});}
 });

@@ -16,4 +16,6 @@ The release uses `ROBINHOOD_MAINNET_RPC_URL` when configured and falls back to R
 
 The refund is signed only to the funding address, with an amount determined by the remaining balance and a market fee within the reviewed ceiling. Total sponsor spend, refund and any dust must equal the funding transfer. A transaction receipt is more informative than a gas quote; quotes in `reports/mainnet-gas-review.json` identify their measurement method.
 
+If the original refund quote is stale before its first submission, the release preserves the original signature and records a single EIP-1559 revision at the same nonce. It checks the original hash, both wallet nonces, the recipient and both signed fee ceilings first. The revised fee reserve can leave a small, explicitly reported balance. When the primary RPC has pruned historical state, archived reads require the same Robinhood chain ID and canonical block hash as the primary. Transactions always use the primary RPC.
+
 Run `node --test release/*.test.mjs` for isolated release checks. The full rehearsal exercises a second run of the exact same funded plan and checks that it returns the original transaction receipts without duplicating a mint or refund.

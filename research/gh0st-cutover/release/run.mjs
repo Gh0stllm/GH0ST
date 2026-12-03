@@ -96,7 +96,35 @@ async function sweep(rpc,p,w,retryHash){
     const raw=await w.signTransaction(unsigned);
     try{save(k,{raw});}catch(e){if(e.code!=='EEXIST')throw e;}
   }
-  const tx=Transaction.from(load(k).raw);assert(tx.from===p.sponsor&&tx.to===owner&&tx.data==='0x'&&tx.value>0n&&tx.value<=BigInt(p.fundingWei)&&tx.chainId===BigInt(chainId)&&tx.nonce===p.steps.length&&tx.gasLimit<=limit&&tx.gasPrice<=BigInt(p.maxFeeWei));
+  function checkRefund(raw){
+    const tx=Transaction.from(raw),price=tx.maxFeePerGas??tx.gasPrice;
+    assert(tx.from===p.sponsor&&tx.to===owner&&tx.data==='0x'&&tx.value>0n&&tx.value<=BigInt(p.fundingWei)&&tx.chainId===BigInt(chainId)&&tx.nonce===p.steps.length&&tx.gasLimit<=limit&&price>0n&&price<=BigInt(p.maxFeeWei));
+    return tx;
+  }
+  let tx=checkRefund(load(k).raw);
+  const replacement='signed-refund-dynamic';
+  if(!exists(replacement)&&!exists('attempt-'+tx.hash.slice(2))){
+    const [block,market,latest,pending,known,mined,balance,code]=await Promise.all([
+      rpc('eth_getBlockByNumber',['latest',false]),rpc('eth_gasPrice'),rpc('eth_getTransactionCount',[p.sponsor,'latest']),rpc('eth_getTransactionCount',[p.sponsor,'pending']),
+      rpc('eth_getTransactionByHash',[tx.hash]),rpc('eth_getTransactionReceipt',[tx.hash]),rpc('eth_getBalance',[p.sponsor,'latest']),rpc('eth_getCode',[owner,'latest'])]);
+    // Only an unbroadcast legacy quote may be superseded. Preserve it alongside the actual
+    // signature. A bounded EIP-1559 reserve avoids missing every moving base-fee quote.
+    if(tx.type===0&&!known&&!mined&&BigInt(market)>tx.gasPrice){
+      assert.equal(code,'0x');assert.equal(Number(latest),tx.nonce);assert.equal(Number(pending),tx.nonce);
+      const cap=BigInt(p.maxFeeWei), quote=BigInt(market), padded=(quote*9n+7n)/8n, ceiling=padded<cap?padded:cap;
+      assert(ceiling>=BigInt(block.baseFeePerGas)&&quote<=cap,'Refund market gas exceeds reviewed fee ceiling.');
+      const request={from:p.sponsor,to:owner,data:'0x',value:Q(BigInt(balance)-limit*ceiling)};
+      const gas=BigInt(await rpc('eth_estimateGas',[request]));assert(gas>0n&&gas<=limit);
+      const value=BigInt(balance)-gas*ceiling;assert(value>0n);
+      const raw=await w.signTransaction({type:2,chainId,nonce:tx.nonce,to:owner,data:'0x',value,gasLimit:gas,maxFeePerGas:ceiling,maxPriorityFeePerGas:0n});
+      assert(!exists('attempt-'+tx.hash.slice(2)),'A refund submission appeared during requote.');
+      try{save(replacement,{previousUnbroadcast:tx.hash,raw});}catch(e){if(e.code!=='EEXIST')throw e;}
+    }
+  }
+  if(exists(replacement)){
+    const revision=load(replacement);assert.equal(revision.previousUnbroadcast,tx.hash);assert(!exists('attempt-'+tx.hash.slice(2)));
+    tx=checkRefund(revision.raw);assert(tx.type===2&&tx.maxPriorityFeePerGas===0n);
+  }
   return {tx,rc:await submit(rpc,tx,1,retryHash)};
 }
 export async function execute(rpc,retryHash=null,onStep=()=>{}){

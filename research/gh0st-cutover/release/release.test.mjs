@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Wallet, Transaction, getCreateAddress, keccak256, hexlify, randomBytes } from 'ethers';
-import { checkSigned, oldError, reverted, owner, verifier } from './common.mjs';
+import { checkSigned, oldError, reverted, owner, verifier, withHistoricalState } from './common.mjs';
 import { budget, commitment } from './plan.mjs';
 import { canonical } from './run.mjs';
 
 const w=Wallet.createRandom();
+test('archive fallback pins the canonical block and handles historical state reads only',async()=>{
+ const methods=[];const primary=async(method,params)=>{
+   if(method==='eth_getBlockByNumber')return {hash:'0xaaa'};
+   if(method==='eth_call'&&params[1]==='0x5'){const e=Error();e.rpcMessage='historical state is not available';throw e;}
+   return 'primary';
+ };
+ const transport=async(url,{body})=>{const {method}=JSON.parse(body);methods.push(method);
+   const result=method==='eth_chainId'?'0x1237':method==='eth_getBlockByNumber'?{hash:url.includes('drpc')?'0xbbb':'0xaaa'}:'archived';
+   return {ok:true,json:async()=>({result})};};
+ const rpc=withHistoricalState(primary,transport);
+ assert.equal(await rpc('eth_call',[{},'latest']),'primary');assert.equal(await rpc('eth_sendRawTransaction',['0x00']),'primary');assert.deepEqual(methods,[]);
+ assert.equal(await rpc('eth_call',[{},'0x5']),'archived');assert.equal(methods.filter(m=>m==='eth_call').length,1);
+});
 const plan={sponsor:w.address,pk:hexlify(randomBytes(32)),token:getCreateAddress({from:w.address,nonce:0}),controller:getCreateAddress({from:w.address,nonce:1}),recipient:w.address,expiry:86400,maxFeeWei:'100',refundGasLimit:'22000',steps:[{id:'baseline',to:w.address,dataHash:keccak256('0xab'),gasLimit:'80',expectedStatus:1}]};
 test('funding commitment binds the spender, asset, keys, action, amount policy and fee ceilings',()=>{
  const a=commitment(plan);assert.equal(budget(plan),2208000n);
