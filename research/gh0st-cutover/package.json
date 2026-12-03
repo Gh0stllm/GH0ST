@@ -1,0 +1,21 @@
+{
+  "name": "gh0st-cutover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Same-token mint authority handoff to dual ECDSA and SLH-DSA control on Robinhood",
+  "type": "module",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node test/cutover.mjs",
+    "check": "npm run compile && npm test"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.17.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.30"
+  }
+}
