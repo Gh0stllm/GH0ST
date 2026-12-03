@@ -1,0 +1,22 @@
+{
+  "name": "gh0st-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local research prototype: hybrid SLH-DSA and ECDSA authorisation for a bounded native-currency vault",
+  "type": "module",
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node test/guard.mjs",
+    "test:vectors": "node test/vectors.mjs",
+    "test:factory": "node test/factory.mjs",
+    "quote:mainnet": "node scripts/quote-mainnet.mjs",
+    "check": "npm run test:vectors && npm test && npm run test:factory"
+  },
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.17.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.30"
+  }
+}
