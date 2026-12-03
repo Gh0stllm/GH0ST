@@ -1,0 +1,380 @@
+{
+  "kind": "isolated-local-EVM-research",
+  "publicTransactions": 0,
+  "generatedAt": "2026-12-03T07:28:50.328Z",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "sourceSha256": {
+    "contracts/GhostGuard.sol": "3aee4e0f653c57a5fec8f32add1709e3f314f21a2546df561ad4e301e42716c8",
+    "contracts/GhostGuardFactory.sol": "8059560f23360760d7701c387a601fd98482204a715c067b0cb626b289da719f",
+    "contracts/SlhDsaSha2128s.sol": "3c46b23f799b569330dea766411d350e75584940beadef3ee63b0231549b7f41",
+    "test/GuardAdversaries.sol": "56ac39df701a0928717dd749fddca45d15ce40fbcbc6b7aed2e565511a63d242",
+    "test/VectorVerifier.sol": "e67bf23471769d060740f852c99d708556d015986af201a1f233c30d54e008ce"
+  },
+  "node": "v24.22.1",
+  "signingLibrary": "@noble/post-quantum@0.7.1",
+  "gasModel": "Shanghai Ganache, 32 million block gas; ordinary EVM execution, not Nitro fee or Stylus simulation",
+  "tests": [
+    {
+      "name": "vault pins exact compiled direct verifier runtime hash",
+      "status": "passed"
+    },
+    {
+      "name": "local deployment and deposit",
+      "status": "passed",
+      "chainId": 4663001
+    },
+    {
+      "name": "ECDSA and PQ signer agree with on-chain EIP-712 digest",
+      "status": "passed"
+    },
+    {
+      "name": "independent noble signature accepted by real Solidity SLH-DSA verifier",
+      "status": "passed"
+    },
+    {
+      "name": "standalone verification mined locally for actual gas measurement",
+      "status": "passed",
+      "gasUsed": "1346262"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 0",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 16",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 207",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 2927",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 2928",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 3500",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA signature mutation rejected at byte 7855",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA altered message rejected",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA altered public key rejected at byte 0",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA altered public key rejected at byte 31",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA malformed signature length 0 rejected",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA malformed signature length 7855 rejected",
+      "status": "passed"
+    },
+    {
+      "name": "SLH-DSA malformed signature length 7857 rejected",
+      "status": "passed"
+    },
+    {
+      "name": "independent key/message differential valid-and-invalid pair 0",
+      "status": "passed"
+    },
+    {
+      "name": "independent key/message differential valid-and-invalid pair 1",
+      "status": "passed"
+    },
+    {
+      "name": "independent key/message differential valid-and-invalid pair 2",
+      "status": "passed"
+    },
+    {
+      "name": "independent key/message differential valid-and-invalid pair 3",
+      "status": "passed"
+    },
+    {
+      "name": "zero amount rejected",
+      "status": "passed",
+      "error": "InvalidAmount"
+    },
+    {
+      "name": "recipient outside allowlist rejected",
+      "status": "passed",
+      "error": "InvalidRecipient"
+    },
+    {
+      "name": "nonce out of sequence rejected",
+      "status": "passed",
+      "error": "IncorrectNonce"
+    },
+    {
+      "name": "expired payment rejected",
+      "status": "passed",
+      "error": "ExpiredPayment"
+    },
+    {
+      "name": "per-payment cap enforced",
+      "status": "passed",
+      "error": "TransactionCapExceeded"
+    },
+    {
+      "name": "altered permitted recipient rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "altered amount rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "altered expiry rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "ECDSA alone cannot execute",
+      "status": "passed",
+      "error": "InvalidPQSignature"
+    },
+    {
+      "name": "PQ alone cannot execute",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "wrong ECDSA signer rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "malformed ECDSA signature length 64 rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "malformed ECDSA signature length 66 rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "malleable high-s ECDSA rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "noncanonical ECDSA v rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "Robinhood authorisation rejected on local GL3 chain ID",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "authorisation for another vault rejected",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "valid ECDSA cannot override invalid PQ signature",
+      "status": "passed",
+      "error": "InvalidPQSignature"
+    },
+    {
+      "name": "invalid PQ mined locally without changing vault state",
+      "status": "passed",
+      "minedLocally": true,
+      "gasUsed": "1369067",
+      "stateRolledBack": true
+    },
+    {
+      "name": "hybrid payment executes once with independent gas sponsor",
+      "status": "passed",
+      "gasUsed": "1418820",
+      "calldataBytes": 8228,
+      "localWallMs": 330
+    },
+    {
+      "name": "measured payment execution below verified 32M GL3 execution ceiling",
+      "status": "passed"
+    },
+    {
+      "name": "identical authorisation replay rejected",
+      "status": "passed",
+      "error": "IncorrectNonce"
+    },
+    {
+      "name": "duplicate replay mined locally without another payment",
+      "status": "passed",
+      "minedLocally": true,
+      "gasUsed": "159167",
+      "stateRolledBack": true
+    },
+    {
+      "name": "rejecting recipient transfer fails atomically",
+      "status": "passed",
+      "error": "TransferFailed"
+    },
+    {
+      "name": "recipient failure rolls back nonce, budget and balances",
+      "status": "passed",
+      "minedLocally": true,
+      "gasUsed": "1335906",
+      "stateRolledBack": true
+    },
+    {
+      "name": "permitted contract recipient receives a payment",
+      "status": "passed",
+      "gasUsed": "1882393",
+      "calldataBytes": 8228,
+      "localWallMs": 263
+    },
+    {
+      "name": "recipient callback cannot reenter vault execution",
+      "status": "passed"
+    },
+    {
+      "name": "payment reaching exact daily cap succeeds",
+      "status": "passed",
+      "gasUsed": "1363561",
+      "calldataBytes": 8228,
+      "localWallMs": 233
+    },
+    {
+      "name": "cumulative daily cap enforced",
+      "status": "passed",
+      "error": "DailyCapExceeded"
+    },
+    {
+      "name": "exhausted daily budget cannot pay again",
+      "status": "passed",
+      "minedLocally": true,
+      "gasUsed": "161440",
+      "stateRolledBack": true
+    },
+    {
+      "name": "new UTC-day budget and inclusive expiry boundary work",
+      "status": "passed",
+      "gasUsed": "1387873",
+      "calldataBytes": 8228,
+      "localWallMs": 245
+    },
+    {
+      "name": "previous day accounting preserved",
+      "status": "passed"
+    },
+    {
+      "name": "insufficient vault balance rejected",
+      "status": "passed",
+      "error": "InsufficientBalance"
+    },
+    {
+      "name": "invalid constructor configuration rejected: zero ECDSA owner",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: zero PQ key",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: verifier without code",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: empty recipient list",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: duplicate recipient",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: zero recipient",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: zero transaction cap",
+      "status": "passed"
+    },
+    {
+      "name": "invalid constructor configuration rejected: daily cap below payment cap",
+      "status": "passed"
+    },
+    {
+      "name": "vault ABI exposes no administrator, recovery or arbitrary-call bypass",
+      "status": "passed"
+    },
+    {
+      "name": "same implementation executes with local Robinhood chain ID",
+      "status": "passed",
+      "chainId": 4663,
+      "gasUsed": "1334814"
+    },
+    {
+      "name": "GL3 authorisation rejected on local Robinhood chain ID",
+      "status": "passed",
+      "error": "InvalidECDSASignature"
+    },
+    {
+      "name": "PQ signature independently binds chain even with correct local ECDSA",
+      "status": "passed",
+      "error": "InvalidPQSignature"
+    }
+  ],
+  "benchmarks": {
+    "localKeygenMs": 101,
+    "localSignMs": [
+      745,
+      735,
+      734,
+      749,
+      751,
+      760,
+      898,
+      731
+    ],
+    "verifier": {
+      "deploymentGas": "451062",
+      "runtimeBytes": 1840,
+      "deployedRuntimeKeccak256": "0x9ed2ceb8a9955d15daa587e02902db5ad391916861ff3d4da59b72feaa796700",
+      "callTransactionGasEstimate": "5255445",
+      "actualCallTransactionGas": "1346262",
+      "signatureBytes": 7856,
+      "publicKeyBytes": 32
+    },
+    "vault": {
+      "deploymentGas": "726994",
+      "runtimeBytes": 2533,
+      "deployedRuntimeKeccak256": "0x0a9a01de14e93821d78d74fd10d780ceeba46b1d882f931131705d5bee6a3321",
+      "firstPaymentGas": "1418820",
+      "paymentCalldataBytes": 8228
+    }
+  },
+  "chainScenarios": [
+    {
+      "chainId": 4663001,
+      "environment": "isolated local EVM"
+    },
+    {
+      "chainId": 4663,
+      "environment": "isolated local EVM"
+    }
+  ],
+  "status": "passed",
+  "passed": 67,
+  "elapsedSeconds": 20
+}

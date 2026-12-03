@@ -12,4 +12,6 @@ The public interface is intended for [gh0st.fyi/guard](https://gh0st.fyi/guard/)
 
 Keep independent backups of both signing keys. The contract fixes the keys, recipients, verifier and spending limits when the vault is created. Losing a key can permanently lock the ETH. Anyone can send native ETH to the vault. ERC-20 tokens sent to its address cannot be paid out. The daily allowance resets at midnight UTC.
 
+Use a wallet that can sign EIP-712 payments as its own address. With this factory the caller becomes the vault owner. Creating a vault through a multisig or a forwarding contract can leave it with an owner that cannot supply the required ECDSA signature.
+
 The contracts and browser signer are experimental. A site or device that controls both signing operations can approve any payment the vault's policy permits. Separation of signing devices and independent verification of the displayed payment details matter for custody.

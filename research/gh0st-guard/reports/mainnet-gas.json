@@ -1,0 +1,42 @@
+{
+  "kind": "Robinhood Chain mainnet read-only RPC simulations, zero broadcasts",
+  "chainId": 4663,
+  "endpoint": "https://rpc.mainnet.chain.robinhood.com",
+  "block": 128806896,
+  "blockHash": "0x323c33c259da435c67739a16abd9c0e61c0d20f24150178b42aeb7ea3bd2dd97",
+  "blockTime": "2026-12-03T07:31:39.000Z",
+  "queriedAt": "2026-12-03T07:31:50.786Z",
+  "gasPriceWei": "20624000",
+  "blockBaseFeeWei": "20268000",
+  "deployer": "0x8D6B11CFdF079e27C17e05Cb7Ea81235887691c6",
+  "deployment": {
+    "gasUnits": 1325534,
+    "method": "eth_estimateGas",
+    "calldataBytes": 5842,
+    "dataHash": "0xc43a27951d498abb65e3ef4cd623c9796863b1b6a1cb7853e1deef8573b625d1",
+    "feeAtQuotedGasPriceETH": "0.000027337813216"
+  },
+  "createVault": {
+    "gasUnits": 642525,
+    "method": "eth_estimateGas",
+    "calldataBytes": 196,
+    "dataHash": "0x689ba84fdfac5f9de2a3e64d154083ff0554f73d2f8a25c6848353f3fc3ee39d",
+    "feeAtQuotedGasPriceETH": "0.0000132514356"
+  },
+  "execute": {
+    "gasUnits": 1394977,
+    "method": "eth_estimateGas",
+    "calldataBytes": 8228,
+    "dataHash": "0x465f873f29281c7ff80d445ae26837910878f7d354a7abd5dc51de9d31e5233d",
+    "feeAtQuotedGasPriceETH": "0.000028770005648"
+  },
+  "scenario": "1 allowed recipient, 0.01 ETH per payment, 0.03 ETH per UTC day, first dual-signed 0.008 ETH payment",
+  "fixture": "Factory deployment simulated against unchanged mainnet state. User operations run with ephemeral code, balances and vault storage overrides matching the locally deployed artifacts. Exact factory, verifier and vault bytecode execute on Robinhood in eth_call. No payment or deployment was broadcast.",
+  "controls": {
+    "factoryReturnedPredictedVault": true,
+    "validPaymentAccepted": true,
+    "alteredPQSignatureRejected": true,
+    "ethEstimateGasAlsoRejectedAlteredPQSignature": true
+  },
+  "caveat": "Estimates include the current transaction-data charge. Fees and gas vary by price, posted data, recipient count, signer output and recipient code."
+}

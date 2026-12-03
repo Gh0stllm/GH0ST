@@ -1,0 +1,212 @@
+{
+  "kind": "isolated-local-EVM-NIST-reference-vector-tests",
+  "generatedAt": "2026-12-03T07:28:45.245Z",
+  "source": {
+    "repository": "https://github.com/usnistgov/ACVP-Server",
+    "commit": "c719d09ba78c58c8a2083f0967c23fafb2e088bc",
+    "path": "gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+    "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/internalProjection.json",
+    "originalBytes": 30797642,
+    "originalSha256": "fc63f0985992bad1e68d24a74b3eec2b82199b4a94b06ba7195b61c44ec092d0",
+    "selection": "18 unmodified verification inputs and expected outcomes; public reference secret keys and randomness omitted. External pure and raw internal interfaces only; HashSLH-DSA excluded."
+  },
+  "extractSha256": "36c16feff794ea96a3cee8621389fb4f1bdb1230c066c905b05804d07ec73807",
+  "sourceSha256": {
+    "contracts/GhostGuard.sol": "3aee4e0f653c57a5fec8f32add1709e3f314f21a2546df561ad4e301e42716c8",
+    "contracts/GhostGuardFactory.sol": "8059560f23360760d7701c387a601fd98482204a715c067b0cb626b289da719f",
+    "contracts/SlhDsaSha2128s.sol": "3c46b23f799b569330dea766411d350e75584940beadef3ee63b0231549b7f41",
+    "test/GuardAdversaries.sol": "56ac39df701a0928717dd749fddca45d15ce40fbcbc6b7aed2e565511a63d242",
+    "test/VectorVerifier.sol": "e67bf23471769d060740f852c99d708556d015986af201a1f233c30d54e008ce"
+  },
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "certification": false,
+  "tests": [
+    {
+      "group": 19,
+      "tcId": 253,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "invalid signature - too small"
+    },
+    {
+      "group": 19,
+      "tcId": 254,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - SIGHT"
+    },
+    {
+      "group": 19,
+      "tcId": 255,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - R"
+    },
+    {
+      "group": 19,
+      "tcId": 256,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified message"
+    },
+    {
+      "group": 19,
+      "tcId": 258,
+      "interface": "external",
+      "expected": true,
+      "noble": true,
+      "solidity": true,
+      "status": "passed",
+      "reason": "valid signature and message - signature should verify successfully"
+    },
+    {
+      "group": 19,
+      "tcId": 259,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - SIGFORS"
+    },
+    {
+      "group": 19,
+      "tcId": 260,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "invalid signature - too large"
+    },
+    {
+      "group": 19,
+      "tcId": 261,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified message"
+    },
+    {
+      "group": 19,
+      "tcId": 263,
+      "interface": "external",
+      "expected": true,
+      "noble": true,
+      "solidity": true,
+      "status": "passed",
+      "reason": "valid signature and message - signature should verify successfully"
+    },
+    {
+      "group": 19,
+      "tcId": 266,
+      "interface": "external",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - SIGFORS"
+    },
+    {
+      "group": 31,
+      "tcId": 421,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - SIGHT"
+    },
+    {
+      "group": 31,
+      "tcId": 422,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "invalid signature - too large"
+    },
+    {
+      "group": 31,
+      "tcId": 425,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - SIGFORS"
+    },
+    {
+      "group": 31,
+      "tcId": 427,
+      "interface": "internal",
+      "expected": true,
+      "noble": true,
+      "solidity": true,
+      "status": "passed",
+      "reason": "valid signature and message - signature should verify successfully"
+    },
+    {
+      "group": 31,
+      "tcId": 428,
+      "interface": "internal",
+      "expected": true,
+      "noble": true,
+      "solidity": true,
+      "status": "passed",
+      "reason": "valid signature and message - signature should verify successfully"
+    },
+    {
+      "group": 31,
+      "tcId": 431,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "invalid signature - too small"
+    },
+    {
+      "group": 31,
+      "tcId": 432,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified signature - R"
+    },
+    {
+      "group": 31,
+      "tcId": 433,
+      "interface": "internal",
+      "expected": false,
+      "noble": false,
+      "solidity": false,
+      "status": "passed",
+      "reason": "modified message"
+    },
+    {
+      "name": "context over 255 bytes rejected",
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "passed": 19,
+  "nistCases": 18
+}
