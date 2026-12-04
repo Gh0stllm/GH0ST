@@ -14,7 +14,7 @@ const binaryLimits={
   ...Object.fromEntries(shots.map(name=>['assets/install/'+name+'.png',950000])),
   ...Object.fromEntries(['hero','wallet-mark','swap','desktop'].map(n=>['assets/'+n+'.webp',600000]))
 };
-const filenames=['index.html','wallet-site.css','wallet-site.js','downloads/download-checksums.txt','assets/font-licenses.txt','studio.css','studio.js','appearance.js','assets/example-payment.json','assets/verify-example.js','assets/verification-licenses.txt','reports/clamav.txt','reports/yara.txt','assets/install/dfpnicihnaphmlnkpimnommebanggchk.json',...['grotesk','editorial','mono'].map(n=>'assets/'+n+'.woff2'),...Object.keys(binaryLimits)];
+const filenames=['index.html','wallet-site.css','wallet-site.js','downloads/download-checksums.txt','assets/font-licenses.txt','assets/wallet-dots.svg','studio.css','studio.js','appearance.js','assets/example-payment.json','assets/verify-example.js','assets/verification-licenses.txt','reports/clamav.txt','reports/yara.txt','assets/install/dfpnicihnaphmlnkpimnommebanggchk.json',...['grotesk','editorial','mono'].map(n=>'assets/'+n+'.woff2'),...Object.keys(binaryLimits)];
 async function validate(get){
   const sums=get('downloads/download-checksums.txt').toString().trim().split('\n');
   assert.equal(sums.length,3);
