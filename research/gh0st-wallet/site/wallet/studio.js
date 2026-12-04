@@ -22,7 +22,7 @@
   let pointer=null, pulse=null, frame=0, lastFrame=0, visible=false, introduced=false;
   function animate(now) {
     frame=0;
-    if (!visible || document.hidden || reduced.matches) return;
+    if (!visible || document.hidden || reduced.matches || root.dataset.motion === 'paused') return;
     const dt=Math.min(2,Math.max(.25,(now-lastFrame)/16.67));
     lastFrame=now;
     let moving=false;
@@ -79,6 +79,7 @@
     if(!introduced&&!reduced.matches){introduced=true;ripple({x:325,y:860},26)}
   }).observe(logo);
   reduced.addEventListener('change',reset);
+  document.addEventListener('wallet-motion-change',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 
   const tree=document.querySelector('#tree');
@@ -129,6 +130,7 @@
       digest.textContent='Payment digest · '+checked.digest;
       result.textContent=checked.valid?'Signature accepted':'Signature rejected';
       panel.classList.toggle('rejected',!checked.valid);
+      panel.dataset.verdict=checked.valid?'accepted':'rejected';
     }catch{if(ticket===request){resources=null;result.textContent='Verification unavailable';digest.textContent='Select Verify to try again.'}}
   }
   function show(step){
@@ -137,7 +139,7 @@
     document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.step)===step)));
     copy.querySelector('h3').replaceChildren(document.createTextNode(title+' '),Object.assign(document.createElement('em'),{textContent:em}));
     copy.querySelector('p').textContent=body;
-    panel.dataset.phase=step;panel.classList.remove('rejected');
+    panel.dataset.phase=step;delete panel.dataset.verdict;panel.classList.remove('rejected');
     document.querySelector('#diagram-label').textContent=label;
     amount.textContent=changed?'0.02 ETH':'0.01 ETH';
     tamper.hidden=step!==2;tamper.textContent=changed?'Restore 0.01 ETH':'Change amount to 0.02 ETH';
@@ -154,7 +156,7 @@
   const appear=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
     if(!reduced.matches)e.target.classList.add('enters');appear.unobserve(e.target);
   }}),{threshold:.08});
-  document.querySelectorAll('.section-top,.showcase,.scan-row,.journal li,.download-grid article').forEach(el=>appear.observe(el));
+  document.querySelectorAll('.section-top,.showcase,.scan-row,.journal li,.install-steps li,.shot-grid figure,.lab-foot p,.guide-item').forEach(el=>appear.observe(el));
 })();
 
 function openInstallGuide(){
@@ -226,12 +228,14 @@ viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close()}
   let paused = false, visible = true;
   try { paused = localStorage.getItem('gh0st-wallet-pause-field') === 'yes'; } catch {}
   function refresh() {
-    control.hidden = reducedMotion.matches || document.documentElement.dataset.theme !== 'dark';
-    field.dataset.running = String(!control.hidden && visible && !document.hidden && !paused);
-    control.textContent = paused ? 'Play backdrop' : 'Pause backdrop';
+    control.hidden = reducedMotion.matches;
+    document.documentElement.dataset.motion = paused ? 'paused' : 'active';
+    field.dataset.running = String(!control.hidden && document.documentElement.dataset.theme === 'dark' && visible && !document.hidden && !paused);
+    control.textContent = paused ? 'Play motion' : 'Pause motion';
   }
   control.onclick = () => {
     paused = !paused;
+    document.dispatchEvent(new Event('wallet-motion-change'));
     try { localStorage.setItem('gh0st-wallet-pause-field', paused ? 'yes' : 'no'); } catch {}
     refresh();
   };
@@ -241,3 +245,16 @@ viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close()}
   document.addEventListener('visibilitychange', refresh);
   refresh();
 })();
+
+const visibleMotion = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle('motion-visible', entry.isIntersecting && !document.hidden);
+});
+const movingPanels = document.querySelectorAll('.lab-visual,.tour-visual');
+for (const panel of movingPanels) visibleMotion.observe(panel);
+document.addEventListener('visibilitychange', () => {
+  for (const panel of movingPanels) {
+    visibleMotion.unobserve(panel);
+    panel.classList.remove('motion-visible');
+    if (!document.hidden) visibleMotion.observe(panel);
+  }
+});

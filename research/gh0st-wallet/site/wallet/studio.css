@@ -155,3 +155,52 @@ p.lab-note,.audit-note{font-size:.84rem}.lab-actions .button{font-size:.9rem;min
   [data-theme=dark] #field-motion{margin-right:0}
 }
 @media(max-width:360px){.bar .nav-download{padding:8px 10px;font-size:.8rem}.bar{gap:4px}}
+
+.android-mark{width:21px;height:17px;flex:none}
+.flight-soon:disabled{background:transparent;color:var(--muted);border:1px dashed var(--line);font-size:.87rem;cursor:default;box-shadow:none;transform:none}
+.flight-soon span{font:500 .65rem Mono,monospace;letter-spacing:.015em}
+.install-nav .flight-soon{min-height:0;padding:8px 14px;border-radius:24px;color:#d8dacf;border-color:#758074}
+.lab-illustration{display:none;width:100%;height:auto;max-height:240px}
+.lab-visual:not([data-phase="1"]) #tree{display:none}
+.lab-visual[data-phase="0"] .review-art,.lab-visual[data-phase="2"] .verify-art{display:block}
+.lab-illustration text{fill:#dedaca;font:12px Mono,monospace;letter-spacing:.06em}
+.instrument-line,.input-signal,.accept-glyph,.reject-glyph{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.instrument-line{stroke:#668276;stroke-width:1.5}
+.input-signal{stroke:#ffd184;stroke-width:2.6;stroke-dasharray:7 103}
+.matrix-case,.result-case{fill:#172724;stroke:#809b86}
+.matrix-bits{fill:#ffc86c}.compare-strip{stroke:#e7c378;stroke-width:3.5}
+.accept-glyph,.reject-glyph{stroke-width:4;display:none}.accept-glyph{stroke:#a7e4bb}.reject-glyph,.mismatch-bit{stroke:#ffa38b}
+.mismatch-bit{display:none;stroke-width:4}
+[data-verdict=accepted] .accept-glyph,[data-verdict=rejected] :is(.reject-glyph,.mismatch-bit){display:block}
+[data-verdict=rejected] .result-case{stroke:#ec9b81}
+.tour-visual{isolation:isolate}.tour-visual:before,.tour-visual:after{content:"";position:absolute;pointer-events:none;z-index:-1;top:12%;left:50%;width:90%;height:70%;border:1px solid #ffedce66;border-radius:50%;transform:translateX(-50%) rotate(-25deg)}
+.tour-visual:after{width:112%;height:79%;border-style:dashed;opacity:.6}
+@media(prefers-reduced-motion:no-preference){
+ .input-signal{animation:collect-fields 3.8s linear infinite;animation-delay:var(--delay)}
+ .matrix-bits{animation:read-digest 3.8s ease-out infinite}
+ .accept-glyph,.reject-glyph{animation:draw-verdict .65s ease-out both}
+ .tour-visual:after{animation:tilt-orbit 12s ease-in-out infinite alternate}
+ .install-card[open] .install-body,.scan-row details[open] code{animation:enter .34s ease-out}
+ .guide-item summary:after,.install-card .detail-sign,.shot-link img,.bar nav a{transition:transform .3s,color .25s}
+ .guide-item[open] summary:after,.install-card[open] .detail-sign{transform:rotate(180deg)}
+ .shot-link:is(:hover,:focus-visible) img{transform:scale(1.035)}
+ .section-top.enters .kicker:before{content:"";height:1px;width:24px;background:currentColor;transform-origin:left;animation:extend-rule .8s ease-out both}
+ .journal li.enters .version:before{animation:mark-release .85s ease-out both}
+ .scan-row.enters .scan-format,.install-steps li.enters:before{animation:enter .55s ease-out both}
+ .tour-visual:after,.input-signal,.matrix-bits,.trace{animation-play-state:paused}
+ .motion-visible :is(.input-signal,.matrix-bits,.trace),.motion-visible.tour-visual:after{animation-play-state:running}
+ @keyframes collect-fields{from{stroke-dashoffset:8}to{stroke-dashoffset:-102}}
+ @keyframes read-digest{0%,60%,100%{opacity:.78}75%{opacity:1}}
+ @keyframes draw-verdict{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+ @keyframes tilt-orbit{to{transform:translateX(-50%) rotate(-11deg) scale(.93)}}
+ @keyframes extend-rule{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+ @keyframes mark-release{from{opacity:.1;transform:rotate(-45deg) scale(.5)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+}
+html[data-motion=paused] *,html[data-motion=paused] *:before,html[data-motion=paused] *:after{animation:none!important;transition:none!important;scroll-behavior:auto}
+html[data-motion=paused] #dot-ripple{visibility:hidden}
+@supports (animation-timeline:scroll()){
+  @media(prefers-reduced-motion:no-preference){
+    html:not([data-motion=paused]) header:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;pointer-events:none;transform-origin:left;background:linear-gradient(90deg,var(--accent),var(--proof));animation:reading-position linear both;animation-timeline:scroll(root block)}
+    @keyframes reading-position{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
