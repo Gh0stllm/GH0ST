@@ -17,15 +17,15 @@ function steps(p) {
 function entry(p) {
   return '<section class="entry" id="project-'+p.id+'" aria-labelledby="title-'+p.id+'"><details><summary><h4 id="title-'+p.id+'">'+esc(p.name)+'</h4><span class="plus" aria-hidden="true"></span></summary><div class="project-body"><p>'+esc(p.description)+'</p><div class="demo project-demo" data-id="'+p.id+'"><div class="demo-drawing"><div class="drawing-meta"><span>'+esc(p.name)+'</span><span>Walkthrough</span></div><svg viewBox="0 0 480 230" aria-hidden="true"></svg></div>'+steps(p)+'</div><a class="inline-link" href="'+esc(p.href)+'">Explore '+esc(p.name)+' ↗</a></div></details></section>';
 }
-const atlas = require('./atlas.cjs');
+const mark = read('../../research/gh0st-wallet/site/wallet/assets/wallet-dots.svg').replace('<svg ', '<svg class="brand-mark" aria-hidden="true" ');
 const directory = families.map((fam,i)=>'<div class="family" data-family="'+esc(fam)+'"><h3>'+esc(fam)+'</h3>'+catalog.filter(p=>p.family===fam).map(entry).join('')+'</div>').join('');
 const filterNames=['All projects',...families];
 const filters=filterNames.map((f,i)=>'<button type="button" data-filter="'+esc(i?f:'')+'" aria-pressed="'+(!i)+'">'+esc(f)+'</button>').join('');
 const data = Object.fromEntries(catalog.map(p=>[p.id,p]));
-const html=read('index.template.html').replace('{{ATLAS}}',atlas(false)+atlas(true)).replace('{{COUNT}}',String(catalog.length)).replace('{{FILTERS}}',filters).replace('{{PROJECTS}}',directory);
+const html=read('index.template.html').replaceAll('{{MARK}}',()=>mark).replace('{{WALLET_STEPS}}',steps(data.wallet)).replace('{{COUNT}}',String(catalog.length)).replace('{{FILTERS}}',filters).replace('{{PROJECTS}}',directory);
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
 write('index.html',html);
-write('protocol-home.css',read('home.css')+'\n'+read('art.css'));
-write('protocol-home.js',read('art.js')+'\n;(()=>{const projects='+JSON.stringify(data).replace(/</g,'\\u003c')+';\n'+read('home.js')+'\n})();');
+write('protocol-home.css',read('home.css')+'\n'+read('art.css')+'\n'+read('resonance.css'));
+write('protocol-home.js',read('art.js')+'\n;(()=>{const projects='+JSON.stringify(data).replace(/</g,'\\u003c')+';\n'+read('home.js')+'\n'+read('resonance.js')+'\n})();');
 write('observatory.html',read('observatory.html'));
 console.log(catalog.length+' projects, '+families.length+' families');

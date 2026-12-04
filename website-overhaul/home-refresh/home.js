@@ -59,7 +59,7 @@ setInterval(()=>{if(document.hidden||root.dataset.motion==='paused')return;
   }
 },4200);
 const familyButtons=all('[data-filter]'),families=all('.family'),lookup=$('#lookup'),empty=$('#empty');
-let selection=familyButtons[1]?.dataset.filter||'';
+let selection='';
 function filter(openFirst=false){
   const query=lookup.value.trim().toLowerCase();
   for(const b of familyButtons)b.setAttribute('aria-pressed',String(b.dataset.filter===selection));
@@ -80,7 +80,7 @@ function filter(openFirst=false){
 familyButtons.forEach(b=>b.onclick=()=>{selection=b.dataset.filter;filter(true)});
 lookup.oninput=()=>{selection='';filter()};
 $('#clear-search').onclick=()=>{lookup.value='';selection='';filter(true);lookup.focus()};
-filter(true);
+filter();
 function followHash(){
   const id=location.hash.slice(1);
   const old=['transmissions','systems','research','proof','roadmap'];
