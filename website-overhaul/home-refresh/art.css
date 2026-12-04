@@ -1,0 +1,38 @@
+.gd-diagram{
+  --gd-edge:#839a91;--gd-muted:#435952;--gd-paper:#101b1b;--gd-slab:#1e302c;
+  --gd-field:#192724;--gd-label:#a8bab0;--gd-cal:#526b61;--gd-brass:#f3c075;
+  --gd-current:#548371;--gd-gold:#ffd186;--gd-mint:#a2e1bf;--gd-white:#fbf2dc;
+  width:100%;height:auto;display:block;overflow:visible;
+}
+.gd-diagram .gd-drafting{color:var(--gd-cal)}
+.gd-registration{fill:none;stroke:currentColor;stroke-width:1}
+.gd-scale-dot{fill:currentColor}
+.gd-layer{color:var(--gd-edge);--gd-glint:var(--gd-current);transition:color .32s}
+.gd-diagram[data-gd-stage="0"] .gd-stage-0,.gd-diagram[data-gd-stage="1"] .gd-stage-1,.gd-diagram[data-gd-stage="2"] .gd-stage-2{color:var(--gd-gold);--gd-glint:var(--gd-gold)}
+.gd-diagram[data-gd-stage="2"] .gd-stage-2{color:var(--gd-mint);--gd-glint:var(--gd-mint)}
+.gd-wire,.gd-detail,.gd-ring,.gd-mark,.gd-bit,.gd-filament,.gd-lane,.gd-quiet-line,.gd-signal{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.gd-plane,.gd-case,.gd-tile,.gd-quiet{stroke-linecap:round;stroke-linejoin:round;stroke:currentColor;stroke-width:1.5}
+.gd-plane,.gd-case{fill:var(--gd-paper)}
+.gd-quiet{fill:var(--gd-field);stroke:var(--gd-muted)}
+.gd-tile{fill:var(--gd-slab)}
+.gd-wire,.gd-ring{stroke:currentColor;stroke-width:1.5}
+.gd-detail{stroke:currentColor;stroke-width:1.25;opacity:.78}
+.gd-mark{stroke:currentColor;stroke-width:2.1}
+.gd-lane,.gd-quiet-line{stroke:var(--gd-muted);stroke-width:1.2}
+.gd-filament{stroke:var(--gd-brass);stroke-width:1.4}
+.gd-core,.gd-bit-fill,.gd-pin{fill:currentColor}
+.gd-ivory{fill:var(--gd-white)}
+.gd-bit{stroke:currentColor;stroke-width:1.8}
+.gd-signal{stroke:var(--gd-glint);stroke-width:2;stroke-dasharray:7 102;stroke-dashoffset:-43;opacity:.8}
+.gd-caption{font:500 8px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1.2px;fill:var(--gd-label)}
+@media(prefers-reduced-motion:no-preference){
+  .gd-diagram .gd-signal{animation:gd-current 3.5s linear infinite;animation-play-state:paused}
+  .gd-diagram .gd-stage-1 .gd-signal{animation-delay:-1s}
+  .gd-diagram .gd-stage-2 .gd-signal{animation-delay:-2s}
+  .in-view .gd-diagram .gd-signal,.in-view.gd-diagram .gd-signal{animation-play-state:running}
+  .gd-diagram[data-gd-stage="0"] .gd-stage-0 .gd-core,.gd-diagram[data-gd-stage="1"] .gd-stage-1 .gd-core,.gd-diagram[data-gd-stage="2"] .gd-stage-2 .gd-core{animation:gd-breathe 3.5s ease-in-out infinite;animation-play-state:paused}
+  .in-view .gd-diagram .gd-layer .gd-core,.in-view.gd-diagram .gd-layer .gd-core{animation-play-state:running}
+  @keyframes gd-current{from{stroke-dashoffset:7}to{stroke-dashoffset:-102}}
+  @keyframes gd-breathe{50%{opacity:.45}}
+}
+[data-motion=paused] .gd-diagram *{animation-play-state:paused!important;transition:none}

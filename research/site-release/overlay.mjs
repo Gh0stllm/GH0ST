@@ -11,13 +11,18 @@ const { baseState, filesOf, functionalMetadata, functionsOf, getDeploy, guardPro
 // Publish one static route over the current production deployment, preserving other files and functions.
 export async function publishRoute(profile, action, id) {
   const { slug, root, filenames, validate } = profile;
-  check(/^[a-z0-9-]+$/.test(slug), 'Invalid site route.');
-  const prefix = '/' + slug + '/';
+  const isHomepage = slug === '/';
+  check(isHomepage || /^[a-z0-9-]+$/.test(slug), 'Invalid site route.');
+  const prefix = isHomepage ? '/' : '/' + slug + '/';
+  if (isHomepage) {
+    check(filenames.includes('index.html') && filenames.every(name => /^[a-z0-9-]+\.(html|css|js)$/.test(name)),
+      'The homepage overlay accepts only top-level HTML, CSS and JavaScript.');
+  }
   const releaseDir = fileURLToPath(new URL('private/site-releases/', root));
   const siteDir = fileURLToPath(new URL(profile.siteDirectory || 'site/', root));
   const workspace = resolve(helpers, '../../..');
   const settings = ['functions_region', 'functions_region_overrides', 'blobs_region', 'framework', 'entry_path'];
-  const samplePaths = ['/', '/forkroom/', '/live/', '/roadmap/', '/pentest/', '/recall/', '/guard/'].filter(p => p !== prefix);
+  const samplePaths = ['/', '/forkroom/', '/live/', '/roadmap/', '/pentest/', '/recall/', '/guard/', ...(isHomepage ? ['/wallet/'] : [])].filter(p => p !== prefix);
   const sha = (bytes, algorithm = 'sha256') => createHash(algorithm).update(bytes).digest('hex');
   const idPattern = /^[0-9a-f]{24}$/;
   const canonical = 'https://' + domain;
@@ -149,13 +154,15 @@ export async function publishRoute(profile, action, id) {
     const entryPath = prefix + 'index.html';
     const entryDigest = added.find(a => a.path === entryPath)?.digest || base.files[entryPath];
     check(entryDigest, 'The route is missing from the release.');
-    const bare = await fetch(origin + prefix.slice(0, -1), { redirect: 'manual', signal: AbortSignal.timeout(25_000) });
-    if (bare.status === 200) {
-      check(sha(Buffer.from(await bare.arrayBuffer()), 'sha1') === entryDigest, 'Bare route returned another page.');
-    } else {
-      const location = bare.headers.get('location');
-      await bare.body?.cancel();
-      check([301, 302, 307, 308].includes(bare.status) && location && new URL(location, origin + prefix.slice(0, -1)).href === origin + prefix, 'Bare route failed.');
+    if (!isHomepage) {
+      const bare = await fetch(origin + prefix.slice(0, -1), { redirect: 'manual', signal: AbortSignal.timeout(25_000) });
+      if (bare.status === 200) {
+        check(sha(Buffer.from(await bare.arrayBuffer()), 'sha1') === entryDigest, 'Bare route returned another page.');
+      } else {
+        const location = bare.headers.get('location');
+        await bare.body?.cancel();
+        check([301, 302, 307, 308].includes(bare.status) && location && new URL(location, origin + prefix.slice(0, -1)).href === origin + prefix, 'Bare route failed.');
+      }
     }
     await Promise.all([
       checkBytes(origin, prefix, entryDigest),
@@ -216,7 +223,7 @@ export async function publishRoute(profile, action, id) {
       const { head } = await site(api);
       const base = await baseState(api, head);
       const inventory = { base: head, domain, context: base.context, files: Object.keys(base.files).length,
-        functions: Object.keys(base.functions), [slug]: Object.keys(base.files).filter(path => path.startsWith(prefix)) };
+        functions: Object.keys(base.functions), [isHomepage ? 'homepage' : slug]: Object.keys(base.files).filter(path => isHomepage ? filenames.includes(path.slice(1)) : path.startsWith(prefix)) };
       console.log(JSON.stringify(inventory));
       return inventory;
     }
@@ -227,6 +234,7 @@ export async function publishRoute(profile, action, id) {
     const reviewed = preview ? null : await readReceipt('review-' + id);
     if (!preview) check(reviewed?.id === id && reviewed.siteId === siteId, 'Verified preview receipt required.');
     const [base, added] = await Promise.all([baseState(api, preview ? id : reviewed.base), assets()]);
+    if (profile.validateBase) await profile.validateBase(base.files, added);
     check(base.context === 'production' && !base.deploy.locked && !base.deploy.branch && !base.deploy.framework &&
       !base.deploy.entry_path && !base.deploy.database_migrations?.files?.length, 'Unsupported production configuration.');
     const fingerprint = sha(JSON.stringify([base.id, added.map(a => [a.path, a.digest])])).slice(0, 24);
