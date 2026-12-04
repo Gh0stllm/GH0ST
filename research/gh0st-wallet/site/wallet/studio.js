@@ -6,7 +6,7 @@
     root.dataset.theme=value;
     theme.querySelector('.theme-label').textContent=value==='dark'?'Dark':'Light';
     theme.setAttribute('aria-label','Switch to '+(value==='dark'?'light':'dark')+' theme');
-    document.querySelector('meta[name="theme-color"]').content=value==='dark'?'#161815':'#f8f5ec';
+    document.querySelector('meta[name="theme-color"]').content=value==='dark'?'#0d1214':'#f8f5ec';
   }
   setTheme(root.dataset.theme);
   theme.onclick=()=>{
@@ -181,3 +181,63 @@ document.querySelectorAll('.shot-link').forEach(link=>link.addEventListener('cli
 }));
 viewer.querySelector('button').onclick=()=>viewer.close();
 viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.close()});
+
+// Forked routes converge from the edge of the composition to a single root.
+(() => {
+  const field = document.querySelector('.proof-field');
+  const drawing = field.querySelector('svg');
+  const control = document.querySelector('#field-motion');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ns = 'http://www.w3.org/2000/svg';
+  function mark(tag, attributes) {
+    const node = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    drawing.append(node);
+    return node;
+  }
+  // The irregular spacing gives the wallet mark a clear pocket of negative space.
+  const columns = [1000, 790, 652, 500, 300, 38];
+  const origin = 259;
+  const yAt = (depth, index) => origin + ((index + .5) / (2 ** (5 - depth)) - .5) * 708;
+  const routes = [];
+  for (let depth = 0; depth < columns.length - 1; depth++) {
+    const row = [];
+    for (let i = 0; i < 2 ** (5 - depth); i++) {
+      const x = columns[depth], end = columns[depth + 1];
+      const y = yAt(depth, i), nextY = yAt(depth + 1, Math.floor(i / 2));
+      const bend = (x - end) * .48;
+      const d = 'M' + x + ' ' + y + ' C' + (x - bend) + ' ' + y + ' ' + (end + bend) + ' ' + nextY + ' ' + end + ' ' + nextY;
+      row.push(d.slice(d.indexOf(' C')));
+      mark('path', {d, class:'field-wire'});
+      if (i % 2 === 0) mark('circle', {cx:end, cy:nextY, r:depth < 3 ? 2 : 3, class:'field-junction'});
+    }
+    routes.push(row);
+  }
+  [2, 13, 27].forEach((leaf, i) => {
+    let index = leaf;
+    let d = 'M' + columns[0] + ' ' + yAt(0, leaf);
+    for (const row of routes) {
+      d += row[index];
+      index = Math.floor(index / 2);
+    }
+    const pulse = mark('path', {d, pathLength:100, class:'field-pulse'});
+    pulse.style.animationDelay = (-i * 3.9 - 1.5) + 's';
+  });
+  let paused = false, visible = true;
+  try { paused = localStorage.getItem('gh0st-wallet-pause-field') === 'yes'; } catch {}
+  function refresh() {
+    control.hidden = reducedMotion.matches || document.documentElement.dataset.theme !== 'dark';
+    field.dataset.running = String(!control.hidden && visible && !document.hidden && !paused);
+    control.textContent = paused ? 'Play backdrop' : 'Pause backdrop';
+  }
+  control.onclick = () => {
+    paused = !paused;
+    try { localStorage.setItem('gh0st-wallet-pause-field', paused ? 'yes' : 'no'); } catch {}
+    refresh();
+  };
+  new MutationObserver(refresh).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); }).observe(field);
+  reducedMotion.addEventListener('change', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  refresh();
+})();

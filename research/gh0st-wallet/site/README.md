@@ -1,6 +1,6 @@
 # GH0ST Wallet download page
 
-The public page is [gh0st.fyi/wallet](https://gh0st.fyi/wallet/). Light is the default, and the theme button remembers an explicit choice. The hero uses 453 SVG circles traced from the wallet artwork. Pointer and touch input move nearby dots. Reduced motion displays the assembled mark.
+The public page is [gh0st.fyi/wallet](https://gh0st.fyi/wallet/). Dark is the default, and the theme button remembers an explicit choice. The hero uses 453 SVG circles traced from the wallet artwork. Pointer and touch input move nearby dots. The dark backdrop animates routes through a stylized hash tree. Visitors can pause it. Reduced motion displays the assembled mark and static routes.
 
 ## Install guides
 
