@@ -1,0 +1,12 @@
+import solc from 'solc';
+import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+import {keccak256} from 'ethers';
+import {build} from '../../gh0st-wallet/extension/node_modules/esbuild/lib/main.js';
+const dir=new URL('./',import.meta.url),source=readFileSync(new URL('GhostDevBurn.sol',dir),'utf8');
+const input={language:'Solidity',sources:{'GhostDevBurn.sol':{content:source}},settings:{optimizer:{enabled:true,runs:200},evmVersion:'shanghai',outputSelection:{'*':{'*':['abi','evm.bytecode.object','evm.deployedBytecode.object']}}}};
+const result=JSON.parse(solc.compile(JSON.stringify(input)));
+if(result.errors?.some(e=>e.severity==='error'))throw Error(result.errors.map(e=>e.formattedMessage).join('\n'));
+const c=result.contracts['GhostDevBurn.sol'].GhostDevBurn;
+writeFileSync(new URL('artifact.json',dir),JSON.stringify({abi:c.abi,bytecode:'0x'+c.evm.bytecode.object,hash:keccak256('0x'+c.evm.deployedBytecode.object)}));
+for(const name of ['app','key'])await build({entryPoints:[new URL('web/'+name+'.mjs',dir).pathname],bundle:true,minify:true,legalComments:'eof',platform:'browser',target:'es2022',format:'iife',outfile:new URL('site/'+name+'.js',dir).pathname});
+copyFileSync(new URL('GhostDevBurn.sol',dir),new URL('site/contract.txt',dir));

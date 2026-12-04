@@ -1,0 +1,11 @@
+# GH0ST dev-wallet burn
+
+Public entry point: [gh0st.fyi/burn](https://gh0st.fyi/burn/). This page uses the existing dev EOA on Robinhood mainnet (chain 4663). ETH pays transaction fees. No seed phrase or private-key import is needed.
+
+Preparing a review generates a temporary SLH-DSA-SHA2-128s key in a Web Worker, signs one domain-separated intent, discards the secret key, and checks the signature by a read-only call to the pinned mainnet verifier. The browser persists the public review, signature and transaction journal so the operator can reload. The digest includes the chain, predicted burn contract address, owner, token, verifier, amount, expiry and public key. The dev account's normal signing method remains responsible for the three on-chain transactions. An ephemeral key provides per-intent verification, not an independent second device or a policy over the rest of the dev wallet.
+
+The first transaction installs the helper, the second approves exactly the amount to that checked instance, and the last calls burn. The helper enforces the dev owner, deadline, code hashes and signature. It verifies both the balance and supply deltas and requires the allowance to end at zero. The page checks the native burn event and the helper event in the receipt. Operators can review a zero allowance before burning. An unresolved wallet submission is reconciled by transaction hash before another submission.
+
+Run `node build.mjs` from this directory with the pinned Guard dependencies and wallet extension esbuild installed. The browser-fork test expects a local Anvil binary and Chrome for Testing. It uses mainnet state for reads and submits transactions exclusively to a temporary loopback fork. The optional GH0ST_BURN_TEST_PAGE selects the page under test, independently of the injected fork provider.
+
+The hosted preview was exercised against a Robinhood fork at block 129814054. Simulating 1 GH0ST reduced both total supply and the dev balance by exactly 1 and left zero allowance. Gas used was 686,808 for installation, 45,949 for approval and 1,347,874 for burn. Different SLH signatures and network conditions can change costs. The run also covered reload after installation, refusing another caller, altered signatures, expiry, replay and cancellation fee review. This is an unaudited implementation.
