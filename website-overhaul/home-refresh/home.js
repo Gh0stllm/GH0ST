@@ -10,14 +10,14 @@ function paintTheme(){
   theme.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');
   $('meta[name="theme-color"]').content=dark?'#0d1214':'#f8f5ec';
 }
-paintTheme();theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('gh0st-wallet-theme',root.dataset.theme);paintTheme()};
-let userPaused=read('gh0st-wallet-pause-field')==='yes';
+root.dataset.theme=read('gh0st-protocol-theme')==='light'?'light':'dark';
+paintTheme();theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('gh0st-protocol-theme',root.dataset.theme);paintTheme()};
+let userPaused=read('gh0st-protocol-pause-motion')==='yes';
 function paintMotion(){
   root.dataset.motion=userPaused||reduced.matches?'paused':'active';
   motion.textContent=userPaused?'Play motion':'Pause motion';
-  document.dispatchEvent(new Event('wallet-motion-change'));
 }
-paintMotion();motion.onclick=()=>{userPaused=!userPaused;save('gh0st-wallet-pause-field',userPaused?'yes':'no');paintMotion()};
+paintMotion();motion.onclick=()=>{userPaused=!userPaused;save('gh0st-protocol-pause-motion',userPaused?'yes':'no');paintMotion()};
 reduced.addEventListener('change',paintMotion);
 const menu=$('#menu'), links=$('#mobile-links');
 function closeMenu(){links.hidden=true;menu.setAttribute('aria-expanded','false')}
@@ -26,44 +26,12 @@ links.addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!links.hidden){closeMenu();menu.focus()}});
 matchMedia('(min-width:741px)').addEventListener('change',closeMenu);
 
-const logo=$('#dot-wallet'),dots=all('circle',logo).map(el=>({el,x:el.cx.baseVal.value,y:el.cy.baseVal.value}));let pointer=null,wave=null,frame=0;
-function resetLogo(){
-  cancelAnimationFrame(frame);frame=0;pointer=null;wave=null;
-  for(const dot of dots)dot.el.removeAttribute('transform');
-}
-function draw(now){
-  frame=0;
-  if(root.dataset.motion==='paused'||document.hidden||!$('.hero').classList.contains('in-view')){resetLogo();return}
-  if(wave&&now-wave.time>1650)wave=null;
-  for(const dot of dots){
-    let dx=0,dy=0;
-    if(pointer){const x=dot.x-pointer.x,y=dot.y-pointer.y,d=Math.max(1,Math.hypot(x,y)),force=76*Math.max(0,1-d/230)**2;dx+=x/d*force;dy+=y/d*force}
-    if(wave){const x=dot.x-wave.x,y=dot.y-wave.y,d=Math.max(1,Math.hypot(x,y)),phase=((now-wave.time)*.98-d)/245;
-      if(phase>0&&phase<1){const force=Math.sin(phase*Math.PI)**2*wave.power;dx+=x/d*force;dy+=y/d*force}}
-    if(Math.abs(dx)+Math.abs(dy)>.08)dot.el.setAttribute('transform','translate('+dx.toFixed(2)+' '+dy.toFixed(2)+')');
-    else if(dot.el.hasAttribute('transform'))dot.el.removeAttribute('transform');
-  }
-  if(wave)frame=requestAnimationFrame(draw);
-}
-function wake(){if(!frame && root.dataset.motion==='active') frame=requestAnimationFrame(draw)}
-function localPoint(e){const matrix=logo.getScreenCTM();return matrix?new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()):null}
-function ripple(point,power=52){if(!point||root.dataset.motion!=='active')return;wave={x:point.x,y:point.y,time:performance.now(),power};wake()}
-logo.onpointermove=e=>{if(e.pointerType!=='touch'){pointer=localPoint(e);wake()}};
-logo.onpointerleave=logo.onpointercancel=()=>{pointer=null;wake()};
-logo.onpointerdown=e=>ripple(localPoint(e));
-$('#ripple').onclick=()=>ripple({x:625,y:625});
-document.addEventListener('wallet-motion-change',resetLogo);
-let introduced=false;
 const onScreen=new IntersectionObserver(entries=>{for(const {target,isIntersecting} of entries){
   target.classList.toggle('in-view',isIntersecting&&!document.hidden);
-  if(target.classList.contains('hero')){
-    if(isIntersecting&&!introduced&&!document.hidden){introduced=true;ripple({x:350,y:840},29)}
-    if(!isIntersecting)resetLogo();
-  }
 }});
-const observable=all('.hero,.wallet-band,.library,.evidence,.demo');
+const observable=all('.atlas-head,.featured-product,.library,.evidence,.demo');
 observable.forEach(el=>onScreen.observe(el));
-document.addEventListener('visibilitychange',()=>{for(const el of observable){onScreen.unobserve(el);el.classList.remove('in-view');if(!document.hidden)onScreen.observe(el)}if(document.hidden)resetLogo()});
+document.addEventListener('visibilitychange',()=>{for(const el of observable){onScreen.unobserve(el);el.classList.remove('in-view');if(!document.hidden)onScreen.observe(el)}});
 
 const demos=all('.demo'),states=new Map();
 for(const demo of demos){

@@ -30,3 +30,23 @@
 .controls,.pill{flex-shrink:0;white-space:nowrap}
 @media(max-width:510px){.bar{gap:7px;padding-inline:16px}.controls{gap:5px}}
 @media(max-width:380px){.bar .brand span{display:none}.bar .brand{gap:4px}.bar .brand img{margin-right:0}}
+
+/* The protocol atlas is an editorial map. The wallet is a destination within it. */
+.atlas-head{--terrain:#101b1c;--atlas-line:#354b45;background:var(--paper);padding:clamp(28px,4.4vw,76px) 0 0}
+.atlas-title{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:26px}
+.atlas-title h1{font-size:clamp(4.2rem,8.1vw,9.4rem);line-height:.96;letter-spacing:-.08em;margin-top:15px;white-space:nowrap}
+.atlas-title h1 em{letter-spacing:-.075em;color:var(--accent)}
+.atlas-title>p{color:var(--muted);max-width:23ch;font-size:clamp(1rem,1.34vw,1.36rem);line-height:1.48;padding-bottom:5px}
+.atlas-board{border:1px solid var(--atlas-line);background-color:var(--terrain);background-image:linear-gradient(#74908715 1px,transparent 1px),linear-gradient(90deg,#74908715 1px,transparent 1px);background-size:44px 44px;position:relative;isolation:isolate;overflow:hidden;border-radius:3px}
+.atlas-board figcaption,.atlas-index{display:flex;align-items:center;justify-content:space-between;gap:15px;font:500 .74rem/1.45 Mono,monospace}
+.atlas-board figcaption{position:absolute;inset:12px 16px auto;color:#d5e7d9;z-index:1;pointer-events:none;letter-spacing:.06em}
+.atlas-board figcaption button{pointer-events:auto;font:inherit;color:inherit;background:#12201c;border:1px solid #557262;border-radius:3px;padding:4px 8px}
+.terrain-map{display:block;width:100%;height:auto}.terrain-map.pocket{display:none}.pin-stem{stroke:#dbc89a;stroke-width:1}.pin-core{fill:#ffe1a6;stroke:#1e2e24;stroke-width:1.2}.pin-echo{fill:none;stroke:#e6cb92;stroke-opacity:.64;transform-box:fill-box;transform-origin:center}
+.pin-label{fill:#14201d;stroke:#7b8971;stroke-width:.75}.map-pin text{fill:#ffdf9e;font:14px Mono,monospace}.map-pin:hover .pin-label,.map-pin:focus-visible .pin-label{fill:#334236;stroke:#ffdf9e}
+.atlas-index{padding:14px 0 17px;border-bottom:1px solid var(--line)}.atlas-index a{color:var(--muted);text-underline-offset:4px}.atlas-index a:first-child{color:var(--ink)}
+.featured-product{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,2.5vw,42px);align-items:center;padding-block:clamp(28px,3.3vw,56px);border-bottom:1px solid var(--line)}
+.feature-mark{width:clamp(62px,6vw,96px);height:auto}.featured-product h2{margin:7px 0 4px;font-size:clamp(2rem,3.45vw,4.3rem)}.featured-product p:not(.eyebrow){color:var(--muted);line-height:1.45}
+.library .section-heading h2 em{display:inline}.evidence{background:var(--well)}
+@media(prefers-reduced-motion:no-preference){.atlas-head.in-view .pin-echo{animation:atlas-beacon 4.2s ease-out infinite;animation-delay:var(--beat)}@keyframes atlas-beacon{0%{transform:scale(.55);opacity:.9}78%,100%{transform:scale(1.65);opacity:0}}}
+@media(max-width:740px){.atlas-title{display:block;margin-bottom:18px}.atlas-title h1{font-size:clamp(3.3rem,10.9vw,5rem);white-space:normal}.atlas-title>p{max-width:37ch;margin-top:12px}.terrain-map.landscape{display:none}.terrain-map.pocket{display:block}.atlas-board figcaption{font-size:.64rem;inset:8px 9px auto}.map-pin text{font-size:12px}.atlas-index{font-size:.65rem}.featured-product{grid-template-columns:auto 1fr;gap:14px}.featured-product .btn{grid-column:2;justify-self:start}.atlas-head{padding-top:31px}}
+.atlas-board figcaption{position:relative;inset:auto;padding:8px 14px;border-bottom:1px solid var(--atlas-line);background:var(--terrain)}
