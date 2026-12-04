@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GH0ST Wallet</title>
+  <link rel="stylesheet" href="wallet.css">
+  <script type="module" src="popup.js"></script>
+  <script type="module" src="home.js"></script>
+<script type="module" src="optics.js"></script><link rel="stylesheet" href="optics.css"></head>
+<body class="launcher">
+<main class="wallet">
+  <header class="bar">
+    <div class="brand" aria-label="GH0ST Wallet"><img src="wallet-128.png" width="40" height="40" alt="">GH0ST</div>
+    <span class="network">Robinhood</span>
+  </header>
+  <section class="pane">
+    <div class="desk-card"><img id="landing-mark" src="wallet-320.webp" width="160" height="160" alt=""><canvas id="living-mark" width="320" height="320" aria-hidden="true" hidden></canvas>
+      <p class="eyebrow">Post-quantum wallet</p>
+      <h1 id="home-title">Your wallet</h1>
+      <output id="home-total" aria-label="ETH balance" hidden></output>
+      <p class="card-foot"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg>Sign on your phone</p>
+    </div>
+    <section id="home-accounts" aria-labelledby="accounts-title" hidden>
+      <div class="account-heading"><h2 id="accounts-title">Your accounts</h2><button class="text-button" id="home-manage" type="button">Manage</button></div>
+      <div id="home-rows"></div>
+      <div class="account-meta"><span id="home-block"></span><button class="text-button" id="home-refresh" type="button">Refresh</button></div>
+    </section>
+    <div id="home-onboard"><button class="secondary wide" id="connect-home" type="button">Connect public wallet</button></div>
+    <form id="home-form" hidden aria-labelledby="setup-title">
+      <h2 id="setup-title">Connect your wallet</h2>
+      <p class="subtle">Copy these public addresses from Receive in the Android app. Chrome remembers them on this device.</p>
+      <label>Robinhood smart account<input class="hex" id="home-account" placeholder="0x…" maxlength="42" autocomplete="off" spellcheck="false" required></label>
+      <label>Network fee address <span class="optional">Optional · includes fee ETH and finds your other wallets</span><input class="hex" id="home-fee" placeholder="0x…" maxlength="42" autocomplete="off" spellcheck="false"></label>
+      <div class="account-actions"><button class="primary" id="home-save" type="submit">Check and save</button><button class="secondary" id="home-cancel" type="button">Cancel</button></div>
+      <button class="text-button" id="home-forget" type="button" hidden>Forget addresses on this device</button>
+    </form>
+    <p id="home-status" class="status" role="status" aria-live="polite"></p>
+    <dialog id="home-switch" aria-labelledby="switch-title">
+      <h2 id="switch-title">Switch wallet?</h2>
+      <p class="subtle">New requests in Chrome will use the selected wallet. Your ETH stays at each address.</p>
+      <dl><div><dt>Current wallet</dt><dd id="switch-current"></dd></div><div><dt>Use this wallet</dt><dd id="switch-next"></dd></div></dl>
+      <div class="account-actions"><button id="switch-confirm" class="primary" type="button">Switch wallet</button><button id="switch-cancel" class="secondary" type="button" autofocus>Keep current wallet</button></div>
+    </dialog>
+    <div class="desk-actions">
+      <button id="swap" class="primary"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg>Swap tokens</button>
+      <button id="prepare" class="secondary"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 18 18 5M8 5h10v10"/></svg>Prepare transfer</button>
+      <button id="import" class="secondary"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Import request</button>
+    </div>
+
+    <p id="open-status" class="status" role="status"></p>
+  </section>
+</main>
+</body>
+</html>
