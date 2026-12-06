@@ -1,0 +1,7 @@
+# Android WalletConnect
+
+The packaged SDK receives WalletConnect v2 requests on the Robinhood smart account (`eip155:4663`). External dapps can request a payment for review with `eth_sendTransaction`. The wallet checks the session, sender, chain, recipient, and available native payment capabilities before presenting its normal payment confirmation. A session grants access to the approved account address. Every payment still requires the wallet’s signing flow.
+
+The official WalletKit runs inside one local HTTPS origin reserved by the app. Its session keys remain inside the app’s sandboxed WebView storage. Backups are disabled for the Android app. The wallet’s payment keys never enter this WebView. The relay uses the public project ID in `android/app/src/main/assets/walletconnect/project-id.txt`. Dapp identity can be reported as unverified, in which case the native confirmation labels the origin as dapp-reported.
+
+From this directory, `npm ci --ignore-scripts` installs the pinned dependencies and `npm run build` regenerates the APK’s browser bundle and notices. `npm test` runs the local permission and payment-request checks. `node test/live-pair.mjs` uses the bundled project configuration and a clean Chromium profile to exercise the real public relay. Set `CHROME_PATH` to the Chromium executable when needed. `node test/android-pair.mjs` opens a test pairing on a disposable emulator with the app installed. Set `GH0ST_WC_TEST_SERIAL` and optionally `ADB` and `GH0ST_WC_TEST_ADB_PORT`. Neither smoke test generates or broadcasts a signed payment.
