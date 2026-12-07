@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "GH0ST Wallet",
+  "version": "0.8.2",
+  "description": "View ETH across your Robinhood accounts and prepare swaps and payments. Sign with GH0ST Wallet on Android.",
+  "action": {
+    "default_title": "GH0ST Wallet on Robinhood",
+    "default_icon": {
+      "16": "wallet-16.png",
+      "32": "wallet-32.png",
+      "48": "wallet-48.png",
+      "128": "wallet-128.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "launch.js"
+  },
+  "optional_host_permissions": [
+    "https://rpc.mainnet.chain.robinhood.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://rpc.mainnet.chain.robinhood.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  "icons": {
+    "16": "wallet-16.png",
+    "32": "wallet-32.png",
+    "48": "wallet-48.png",
+    "128": "wallet-128.png"
+  }
+}

@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1214">
+<title>GH0ST Wallet · Post-quantum wallet for Robinhood Chain</title>
+<meta name="description" content="Download GH0ST Wallet for Android and its Chrome companion. Learn how post-quantum payments, accounts, swaps and recovery work on Robinhood Chain.">
+<link rel="canonical" href="https://gh0st.fyi/wallet/"><meta property="og:title" content="GH0ST Wallet — Post-quantum by design"><meta property="og:image" content="https://gh0st.fyi/wallet/assets/wallet-original.png">
+<link rel="icon" href="/wallet/assets/wallet-dots.svg"><link rel="preload" as="font" type="font/woff2" crossorigin href="/wallet/assets/grotesk.woff2">
+<script src="/wallet/appearance.js"></script><link rel="stylesheet" href="/wallet/wallet-site.css"><script defer src="/wallet/wallet-site.js"></script><link rel="stylesheet" href="/wallet/studio.css"><script defer src="/wallet/studio.js"></script></head>
+<body><a class="skip" href="#content">Skip to content</a><header><div class="bar frame"><a class="brand" href="/wallet/" aria-label="GH0ST Wallet home"><img src="/wallet/assets/wallet-dots.svg" alt="">GH0ST <span>Wallet</span></a><nav aria-label="Main"><a href="#security">The signature</a><a href="#guide">Guide</a><a href="#reports">File checks</a><a href="#history">Releases</a></nav><div class="nav-utilities"><button id="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true" class="theme-disc"></span><span class="theme-label">Theme</span></button><a class="nav-download" href="#downloads">Downloads</a></div></div></header>
+<main id="content">
+<section class="hero frame">
+<div class="proof-field" aria-hidden="true"><svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" focusable="false"></svg></div>
+<div class="hero-copy"><div class="kicker"><i></i> Robinhood Chain</div><h1>The <em>post-quantum</em> wallet<span>.</span></h1>
+<p>Hold and trade on Robinhood Chain. Review each payment on your phone and authorize it with a post-quantum signature.</p>
+<div class="actions"><a class="button primary" href="/wallet/downloads/gh0st-wallet-robinhood-0.8.1-dev.apk" download><svg class="android-mark" viewBox="0 0 24 18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 16a11 11 0 0 1 5.4-9.5L4.3 2.9a.7.7 0 1 1 1.2-.7l2.1 3.7a11.2 11.2 0 0 1 8.8 0l2.1-3.7a.7.7 0 0 1 1.2.7l-2.1 3.6A11 11 0 0 1 23 16ZM6.8 11a1 1 0 1 0 2 0 1 1 0 0 0-2 0Zm8.4 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z" fill-rule="evenodd"/></svg>Download Android</a><a class="button secondary" href="/wallet/downloads/gh0st-wallet-chrome-robinhood-0.8.2.zip" download><span class="chrome-icon" aria-hidden="true"></span>Chrome ZIP</a><a class="button crx" href="/wallet/downloads/gh0st-wallet-chrome-robinhood-0.8.2.crx" download>Chrome CRX</a><button type="button" class="button flight-soon" disabled>iOS TestFlight <span>Coming soon</span></button></div>
+<div class="release"><a href="#downloads">Installation guides</a> <b>·</b> <a href="#reports">Files &amp; scan reports ↗</a></div></div>
+<figure class="hero-art"><svg id="dot-wallet" viewBox="0 0 1254 1254" role="img" aria-label="GH0ST Wallet logo made of individual amber and ivory dots">
+<circle cx="1095" cy="150" r="15" fill="#fda30e"/>
+<circle cx="1061" cy="153" r="14" fill="#fea10f"/>
+<circle cx="1030" cy="154" r="12" fill="#fda00d"/>
+<circle cx="922" cy="183" r="15" fill="#fea411"/>
+<circle cx="957" cy="183" r="15" fill="#fea310"/>
+<circle cx="994" cy="183" r="15" fill="#fda10c"/>
+<circle cx="1031" cy="183" r="15" fill="#fda10d"/>
+<circle cx="1069" cy="183" r="15" fill="#fda10d"/>
+<circle cx="887" cy="185" r="13" fill="#fda10d"/>
+<circle cx="1043" cy="214" r="15" fill="#fca10d"/>
+<circle cx="792" cy="215" r="15" fill="#fda10d"/>
+<circle cx="828" cy="215" r="15" fill="#fda10d"/>
+<circle cx="863" cy="215" r="15" fill="#fea20d"/>
+<circle cx="899" cy="215" r="15" fill="#fda20e"/>
+<circle cx="935" cy="215" r="15" fill="#fea512"/>
+<circle cx="971" cy="215" r="15" fill="#fea410"/>
+<circle cx="1007" cy="215" r="15" fill="#fda00d"/>
+<circle cx="757" cy="217" r="14" fill="#fda30d"/>
+<circle cx="694" cy="246" r="15" fill="#ffa411"/>
+<circle cx="729" cy="246" r="15" fill="#fda20f"/>
+<circle cx="800" cy="246" r="15" fill="#fea411"/>
+<circle cx="836" cy="246" r="15" fill="#fda10d"/>
+<circle cx="871" cy="246" r="15" fill="#fda20e"/>
+<circle cx="907" cy="246" r="15" fill="#fea10e"/>
+<circle cx="944" cy="246" r="15" fill="#fea411"/>
+<circle cx="980" cy="246" r="15" fill="#fca20d"/>
+<circle cx="1016" cy="246" r="15" fill="#fc9f0c"/>
+<circle cx="765" cy="247" r="15" fill="#fea40f"/>
+<circle cx="658" cy="248" r="14" fill="#fda10d"/>
+<circle cx="619" cy="278" r="15" fill="#fda00d"/>
+<circle cx="655" cy="278" r="15" fill="#fea20d"/>
+<circle cx="691" cy="278" r="15" fill="#fea20f"/>
+<circle cx="727" cy="278" r="15" fill="#fea410"/>
+<circle cx="763" cy="278" r="15" fill="#fda40e"/>
+<circle cx="798" cy="278" r="15" fill="#fda10d"/>
+<circle cx="834" cy="278" r="15" fill="#fca10d"/>
+<circle cx="870" cy="278" r="15" fill="#fda20e"/>
+<circle cx="906" cy="278" r="15" fill="#fda20d"/>
+<circle cx="944" cy="278" r="15" fill="#ffa510"/>
+<circle cx="984" cy="278" r="15" fill="#fda10d"/>
+<circle cx="583" cy="279" r="14" fill="#fda10e"/>
+<circle cx="546" cy="310" r="15" fill="#ffa30f"/>
+<circle cx="582" cy="310" r="15" fill="#fea10e"/>
+<circle cx="618" cy="310" r="15" fill="#fd9f0c"/>
+<circle cx="653" cy="310" r="15" fill="#fda10d"/>
+<circle cx="689" cy="310" r="15" fill="#fea00d"/>
+<circle cx="725" cy="310" r="15" fill="#fda00d"/>
+<circle cx="761" cy="310" r="15" fill="#fea20e"/>
+<circle cx="797" cy="310" r="15" fill="#fea20f"/>
+<circle cx="832" cy="310" r="15" fill="#fea30e"/>
+<circle cx="868" cy="310" r="15" fill="#fda30e"/>
+<circle cx="905" cy="310" r="15" fill="#fca10e"/>
+<circle cx="949" cy="310" r="15" fill="#fda20e"/>
+<circle cx="510" cy="311" r="15" fill="#fea00b"/>
+<circle cx="493" cy="342" r="15" fill="#fda00c"/>
+<circle cx="529" cy="342" r="15" fill="#fea20f"/>
+<circle cx="564" cy="342" r="15" fill="#fea410"/>
+<circle cx="600" cy="342" r="16" fill="#fda00b"/>
+<circle cx="635" cy="342" r="15" fill="#fda10c"/>
+<circle cx="670" cy="342" r="15" fill="#fea30f"/>
+<circle cx="706" cy="342" r="15" fill="#ffa50f"/>
+<circle cx="741" cy="342" r="15" fill="#fea30c"/>
+<circle cx="777" cy="342" r="16" fill="#ffa611"/>
+<circle cx="812" cy="342" r="15" fill="#fea40f"/>
+<circle cx="848" cy="342" r="16" fill="#ffa410"/>
+<circle cx="883" cy="342" r="15" fill="#fda30d"/>
+<circle cx="919" cy="342" r="15" fill="#fea20e"/>
+<circle cx="457" cy="343" r="15" fill="#fea410"/>
+<circle cx="452" cy="374" r="15" fill="#fea30e"/>
+<circle cx="487" cy="374" r="15" fill="#fda310"/>
+<circle cx="523" cy="374" r="15" fill="#fca30d"/>
+<circle cx="558" cy="374" r="15" fill="#fda30e"/>
+<circle cx="593" cy="374" r="15" fill="#fda20e"/>
+<circle cx="628" cy="374" r="15" fill="#fda20e"/>
+<circle cx="663" cy="374" r="15" fill="#fea20f"/>
+<circle cx="698" cy="374" r="15" fill="#fea40e"/>
+<circle cx="733" cy="374" r="15" fill="#fea30e"/>
+<circle cx="769" cy="374" r="16" fill="#ffa410"/>
+<circle cx="803" cy="374" r="15" fill="#fea510"/>
+<circle cx="838" cy="374" r="15" fill="#fda30f"/>
+<circle cx="874" cy="374" r="15" fill="#fea30e"/>
+<circle cx="908" cy="374" r="15" fill="#fda20e"/>
+<circle cx="417" cy="375" r="15" fill="#fda10d"/>
+<circle cx="382" cy="406" r="15" fill="#fda00c"/>
+<circle cx="416" cy="406" r="15" fill="#fda00c"/>
+<circle cx="451" cy="406" r="15" fill="#fd9f0c"/>
+<circle cx="487" cy="407" r="15" fill="#fda10d"/>
+<circle cx="522" cy="407" r="15" fill="#fda10c"/>
+<circle cx="557" cy="407" r="15" fill="#fda00d"/>
+<circle cx="592" cy="407" r="15" fill="#fea10d"/>
+<circle cx="627" cy="407" r="15" fill="#fda20e"/>
+<circle cx="662" cy="407" r="15" fill="#fea30f"/>
+<circle cx="697" cy="407" r="15" fill="#fda10e"/>
+<circle cx="732" cy="407" r="15" fill="#fda20f"/>
+<circle cx="767" cy="407" r="15" fill="#fda20d"/>
+<circle cx="802" cy="407" r="15" fill="#fea10e"/>
+<circle cx="837" cy="407" r="16" fill="#fda10d"/>
+<circle cx="871" cy="407" r="15" fill="#fda30f"/>
+<circle cx="906" cy="407" r="15" fill="#fda210"/>
+<circle cx="352" cy="437" r="15" fill="#fda00d"/>
+<circle cx="385" cy="437" r="15" fill="#fda20d"/>
+<circle cx="457" cy="437" r="15" fill="#fc9e0c"/>
+<circle cx="422" cy="438" r="16" fill="#fc9f0d"/>
+<circle cx="528" cy="440" r="15" fill="#fd9e0d"/>
+<circle cx="563" cy="440" r="15" fill="#fc9e0c"/>
+<circle cx="598" cy="440" r="15" fill="#fd9f0c"/>
+<circle cx="632" cy="440" r="15" fill="#fca00d"/>
+<circle cx="667" cy="440" r="15" fill="#fda00d"/>
+<circle cx="702" cy="440" r="15" fill="#fea10e"/>
+<circle cx="737" cy="440" r="15" fill="#fda20d"/>
+<circle cx="772" cy="440" r="15" fill="#fda10c"/>
+<circle cx="806" cy="440" r="15" fill="#fc9f0d"/>
+<circle cx="841" cy="440" r="15" fill="#fda00c"/>
+<circle cx="876" cy="440" r="15" fill="#fda10c"/>
+<circle cx="911" cy="440" r="15" fill="#ffa20f"/>
+<circle cx="495" cy="441" r="14" fill="#fc9b0b"/>
+<circle cx="384" cy="469" r="14" fill="#fda20e"/>
+<circle cx="596" cy="469" r="13" fill="#fea20e"/>
+<circle cx="319" cy="470" r="15" fill="#ffa511"/>
+<circle cx="351" cy="470" r="15" fill="#fda20f"/>
+<circle cx="424" cy="472" r="14" fill="#ce4803"/>
+<circle cx="457" cy="472" r="15" fill="#cd4905"/>
+<circle cx="491" cy="472" r="15" fill="#d24b02"/>
+<circle cx="524" cy="472" r="15" fill="#ce4803"/>
+<circle cx="631" cy="472" r="15" fill="#fda20e"/>
+<circle cx="666" cy="472" r="15" fill="#fda40e"/>
+<circle cx="701" cy="472" r="15" fill="#fea20f"/>
+<circle cx="735" cy="472" r="15" fill="#fea20f"/>
+<circle cx="770" cy="472" r="15" fill="#fda30d"/>
+<circle cx="805" cy="472" r="15" fill="#fea10d"/>
+<circle cx="839" cy="472" r="15" fill="#fea20d"/>
+<circle cx="874" cy="472" r="15" fill="#fea20d"/>
+<circle cx="908" cy="472" r="15" fill="#fda30f"/>
+<circle cx="939" cy="472" r="15" fill="#fda310"/>
+<circle cx="699" cy="501" r="12" fill="#fda30e"/>
+<circle cx="319" cy="502" r="15" fill="#fea311"/>
+<circle cx="287" cy="503" r="15" fill="#fea410"/>
+<circle cx="392" cy="503" r="15" fill="#d04b02"/>
+<circle cx="359" cy="504" r="14" fill="#d14b04"/>
+<circle cx="424" cy="504" r="15" fill="#cc4803"/>
+<circle cx="457" cy="504" r="15" fill="#d04902"/>
+<circle cx="491" cy="504" r="15" fill="#ce4803"/>
+<circle cx="734" cy="504" r="15" fill="#fda10e"/>
+<circle cx="770" cy="505" r="16" fill="#fea410"/>
+<circle cx="804" cy="505" r="15" fill="#fea410"/>
+<circle cx="839" cy="505" r="15" fill="#fda10d"/>
+<circle cx="874" cy="505" r="15" fill="#ffa511"/>
+<circle cx="910" cy="506" r="15" fill="#fea50f"/>
+<circle cx="946" cy="506" r="16" fill="#ffa410"/>
+<circle cx="836" cy="533" r="12" fill="#fea50f"/>
+<circle cx="256" cy="535" r="15" fill="#fda00e"/>
+<circle cx="330" cy="535" r="15" fill="#d04a04"/>
+<circle cx="298" cy="536" r="15" fill="#d24c04"/>
+<circle cx="362" cy="536" r="15" fill="#ce4a04"/>
+<circle cx="394" cy="536" r="15" fill="#cd4903"/>
+<circle cx="426" cy="536" r="15" fill="#cd4703"/>
+<circle cx="459" cy="536" r="15" fill="#cf4803"/>
+<circle cx="871" cy="536" r="14" fill="#fda30e"/>
+<circle cx="975" cy="537" r="15" fill="#fd9f0d"/>
+<circle cx="907" cy="539" r="15" fill="#fda20f"/>
+<circle cx="942" cy="539" r="16" fill="#fda20e"/>
+<circle class="ivory-dot" cx="686" cy="565" r="15" fill="#fdf9e1"/>
+<circle class="ivory-dot" cx="555" cy="566" r="16" fill="#fef9df"/>
+<circle class="ivory-dot" cx="585" cy="566" r="16" fill="#fdf9e1"/>
+<circle class="ivory-dot" cx="711" cy="567" r="15" fill="#fef9df"/>
+<circle cx="228" cy="568" r="15" fill="#d04902"/>
+<circle cx="262" cy="568" r="15" fill="#cf4803"/>
+<circle cx="296" cy="568" r="15" fill="#cc4603"/>
+<circle cx="329" cy="568" r="15" fill="#ce4703"/>
+<circle cx="363" cy="568" r="15" fill="#ce4803"/>
+<circle cx="396" cy="568" r="15" fill="#cf4904"/>
+<circle cx="429" cy="568" r="15" fill="#cd4502"/>
+<circle cx="976" cy="569" r="14" fill="#fc9e0b"/>
+<circle cx="1013" cy="577" r="15" fill="#d04802"/>
+<circle cx="960" cy="594" r="11" fill="#fd9e10"/>
+<circle cx="218" cy="601" r="15" fill="#cf4902"/>
+<circle cx="253" cy="601" r="16" fill="#d24a02"/>
+<circle cx="288" cy="601" r="15" fill="#d14a02"/>
+<circle cx="324" cy="601" r="15" fill="#d04903"/>
+<circle cx="360" cy="601" r="15" fill="#d24901"/>
+<circle cx="397" cy="601" r="15" fill="#d24a02"/>
+<circle cx="932" cy="603" r="15" fill="#fda310"/>
+<circle cx="899" cy="610" r="15" fill="#fea30f"/>
+<circle cx="1008" cy="615" r="17" fill="#ce4803"/>
+<circle cx="865" cy="617" r="15" fill="#fda30f"/>
+<circle cx="831" cy="623" r="15" fill="#fea20e"/>
+<circle cx="796" cy="630" r="15" fill="#ffa410"/>
+<circle cx="970" cy="630" r="17" fill="#ce4703"/>
+<circle cx="256" cy="632" r="14" fill="#cd4803"/>
+<circle cx="293" cy="634" r="15" fill="#cc4603"/>
+<circle cx="329" cy="634" r="16" fill="#cd4802"/>
+<circle cx="367" cy="634" r="15" fill="#d95005"/>
+<circle cx="934" cy="635" r="14" fill="#cc4603"/>
+<circle cx="761" cy="637" r="15" fill="#fda00d"/>
+<circle cx="726" cy="643" r="15" fill="#fea00d"/>
+<circle cx="692" cy="649" r="15" fill="#ffa410"/>
+<circle cx="895" cy="652" r="15" fill="#d24c02"/>
+<circle cx="1008" cy="653" r="17" fill="#cc4603"/>
+<circle cx="656" cy="656" r="16" fill="#fda10f"/>
+<circle cx="621" cy="662" r="15" fill="#fea10f"/>
+<circle cx="341" cy="665" r="14" fill="#d44d03"/>
+<circle cx="932" cy="665" r="15" fill="#d04b02"/>
+<circle cx="586" cy="669" r="15" fill="#fea310"/>
+<circle cx="970" cy="669" r="17" fill="#d14901"/>
+<circle class="ivory-dot" cx="831" cy="673" r="16" fill="#fef9df"/>
+<circle cx="551" cy="675" r="15" fill="#fea310"/>
+<circle cx="314" cy="678" r="13" fill="#ce4902"/>
+<circle class="ivory-dot" cx="786" cy="679" r="15" fill="#fdf9e0"/>
+<circle cx="518" cy="682" r="15" fill="#fea310"/>
+<circle class="ivory-dot" cx="743" cy="684" r="14" fill="#fdf9de"/>
+<circle cx="883" cy="685" r="17" fill="#d04901"/>
+<circle cx="483" cy="688" r="15" fill="#ffa410"/>
+<circle class="ivory-dot" cx="699" cy="690" r="14" fill="#fdf9dd"/>
+<circle cx="286" cy="691" r="14" fill="#cc4703"/>
+<circle cx="1008" cy="692" r="17" fill="#cf4702"/>
+<circle cx="449" cy="694" r="15" fill="#fea210"/>
+<circle class="ivory-dot" cx="656" cy="696" r="13" fill="#fef8dc"/>
+<circle cx="932" cy="698" r="17" fill="#d14903"/>
+<circle cx="415" cy="700" r="15" fill="#fd9f0d"/>
+<circle class="ivory-dot" cx="614" cy="700" r="11" fill="#fef8dc"/>
+<circle cx="254" cy="701" r="15" fill="#fda10f"/>
+<circle cx="381" cy="704" r="12" fill="#fda00d"/>
+<circle cx="970" cy="706" r="16" fill="#ce4702"/>
+<circle cx="881" cy="723" r="18" fill="#fea210"/>
+<circle cx="1056" cy="723" r="16" fill="#fda00f"/>
+<circle cx="840" cy="724" r="18" fill="#fca20d"/>
+<circle cx="803" cy="725" r="18" fill="#ffa511"/>
+<circle cx="731" cy="726" r="17" fill="#fda20d"/>
+<circle cx="767" cy="726" r="17" fill="#fea20f"/>
+<circle cx="661" cy="727" r="16" fill="#fea510"/>
+<circle cx="696" cy="727" r="17" fill="#fea30e"/>
+<circle cx="592" cy="728" r="16" fill="#fea411"/>
+<circle cx="627" cy="728" r="17" fill="#ffa411"/>
+<circle cx="558" cy="730" r="17" fill="#fea20f"/>
+<circle cx="489" cy="731" r="17" fill="#fea511"/>
+<circle cx="524" cy="731" r="17" fill="#fda30e"/>
+<circle cx="419" cy="732" r="16" fill="#fea30f"/>
+<circle cx="454" cy="732" r="17" fill="#fea50f"/>
+<circle cx="352" cy="733" r="16" fill="#fea411"/>
+<circle cx="385" cy="733" r="16" fill="#fea410"/>
+<circle cx="1027" cy="733" r="15" fill="#fda20e"/>
+<circle cx="218" cy="734" r="16" fill="#fda410"/>
+<circle cx="284" cy="734" r="16" fill="#fea60f"/>
+<circle cx="318" cy="734" r="16" fill="#ffa410"/>
+<circle cx="930" cy="734" r="15" fill="#ce4503"/>
+<circle cx="251" cy="735" r="16" fill="#ffa611"/>
+<circle cx="999" cy="743" r="15" fill="#fca00d"/>
+<circle cx="970" cy="755" r="16" fill="#ffa310"/>
+<circle cx="1061" cy="757" r="15" fill="#fca10d"/>
+<circle cx="881" cy="761" r="18" fill="#ffa412"/>
+<circle cx="841" cy="762" r="18" fill="#fda20e"/>
+<circle cx="768" cy="763" r="17" fill="#fea410"/>
+<circle cx="804" cy="763" r="17" fill="#fea30f"/>
+<circle cx="662" cy="764" r="16" fill="#fda20e"/>
+<circle cx="733" cy="764" r="17" fill="#fea40f"/>
+<circle cx="697" cy="765" r="17" fill="#fda30d"/>
+<circle cx="593" cy="766" r="16" fill="#fda10e"/>
+<circle cx="628" cy="766" r="17" fill="#fda30f"/>
+<circle cx="524" cy="767" r="17" fill="#fda10c"/>
+<circle cx="559" cy="767" r="17" fill="#fda20d"/>
+<circle cx="242" cy="768" r="17" fill="#fea30f"/>
+<circle cx="277" cy="768" r="16" fill="#fea610"/>
+<circle cx="313" cy="768" r="16" fill="#ffa510"/>
+<circle cx="349" cy="768" r="17" fill="#ffa40e"/>
+<circle cx="384" cy="768" r="17" fill="#fda30e"/>
+<circle cx="419" cy="768" r="17" fill="#fda10e"/>
+<circle cx="454" cy="768" r="17" fill="#fda30d"/>
+<circle cx="489" cy="768" r="16" fill="#fda30f"/>
+<circle cx="204" cy="769" r="16" fill="#fda10d"/>
+<circle cx="1031" cy="770" r="15" fill="#fda30f"/>
+<circle cx="927" cy="771" r="12" fill="#cf4803"/>
+<circle cx="1002" cy="780" r="15" fill="#fea310"/>
+<circle cx="968" cy="790" r="16" fill="#fea40f"/>
+<circle cx="1059" cy="794" r="15" fill="#fd9f0e"/>
+<circle cx="881" cy="799" r="18" fill="#fea40e"/>
+<circle cx="770" cy="800" r="17" fill="#fda20e"/>
+<circle cx="805" cy="800" r="17" fill="#fda10d"/>
+<circle cx="842" cy="800" r="17" fill="#fda20d"/>
+<circle cx="734" cy="801" r="17" fill="#fda30d"/>
+<circle cx="629" cy="802" r="16" fill="#fda00c"/>
+<circle cx="664" cy="802" r="17" fill="#fea410"/>
+<circle cx="699" cy="802" r="17" fill="#fda30d"/>
+<circle cx="203" cy="803" r="17" fill="#fea30f"/>
+<circle cx="239" cy="803" r="17" fill="#fda20e"/>
+<circle cx="276" cy="803" r="17" fill="#fda40f"/>
+<circle cx="312" cy="803" r="17" fill="#ffa611"/>
+<circle cx="348" cy="803" r="17" fill="#fda20e"/>
+<circle cx="383" cy="803" r="17" fill="#fda00d"/>
+<circle cx="418" cy="803" r="16" fill="#fda30d"/>
+<circle cx="454" cy="803" r="16" fill="#fda10c"/>
+<circle cx="489" cy="803" r="16" fill="#fda30e"/>
+<circle cx="524" cy="803" r="16" fill="#fda10c"/>
+<circle cx="559" cy="803" r="17" fill="#fda00d"/>
+<circle cx="594" cy="803" r="16" fill="#fea10e"/>
+<circle cx="1031" cy="805" r="15" fill="#fca00b"/>
+<circle cx="927" cy="811" r="12" fill="#cf4803"/>
+<circle cx="1002" cy="815" r="15" fill="#fea410"/>
+<circle cx="970" cy="828" r="17" fill="#fea310"/>
+<circle cx="807" cy="837" r="17" fill="#fda20c"/>
+<circle cx="843" cy="837" r="17" fill="#fda20c"/>
+<circle cx="882" cy="837" r="18" fill="#fda20d"/>
+<circle cx="347" cy="838" r="17" fill="#fda30e"/>
+<circle cx="489" cy="838" r="17" fill="#fda20d"/>
+<circle cx="559" cy="838" r="16" fill="#fda20f"/>
+<circle cx="629" cy="838" r="17" fill="#fda20e"/>
+<circle cx="664" cy="838" r="17" fill="#fda10e"/>
+<circle cx="700" cy="838" r="17" fill="#fda10d"/>
+<circle cx="735" cy="838" r="17" fill="#fda20e"/>
+<circle cx="771" cy="838" r="17" fill="#fda20d"/>
+<circle cx="201" cy="839" r="17" fill="#fda20d"/>
+<circle cx="238" cy="839" r="17" fill="#fea20e"/>
+<circle cx="275" cy="839" r="18" fill="#fda310"/>
+<circle cx="311" cy="839" r="17" fill="#fea210"/>
+<circle cx="382" cy="839" r="17" fill="#fda20e"/>
+<circle cx="418" cy="839" r="17" fill="#fda30e"/>
+<circle cx="453" cy="839" r="17" fill="#fda20d"/>
+<circle cx="525" cy="839" r="16" fill="#fca10d"/>
+<circle cx="594" cy="839" r="17" fill="#fea30f"/>
+<circle cx="931" cy="855" r="17" fill="#d04904"/>
+<circle cx="1009" cy="863" r="16" fill="#cc4604"/>
+<circle cx="560" cy="874" r="16" fill="#fda310"/>
+<circle cx="594" cy="874" r="16" fill="#fda20e"/>
+<circle cx="347" cy="875" r="17" fill="#fda10d"/>
+<circle cx="382" cy="875" r="16" fill="#fda20d"/>
+<circle cx="453" cy="875" r="17" fill="#fea411"/>
+<circle cx="489" cy="875" r="17" fill="#fda210"/>
+<circle cx="665" cy="875" r="17" fill="#fda40f"/>
+<circle cx="700" cy="875" r="17" fill="#fda20e"/>
+<circle cx="736" cy="875" r="17" fill="#fda30e"/>
+<circle cx="771" cy="875" r="17" fill="#fda20e"/>
+<circle cx="808" cy="875" r="17" fill="#fda20f"/>
+<circle cx="844" cy="875" r="18" fill="#fca10d"/>
+<circle cx="882" cy="875" r="18" fill="#fda110"/>
+<circle cx="238" cy="876" r="17" fill="#fea20e"/>
+<circle cx="274" cy="876" r="17" fill="#fda20e"/>
+<circle cx="201" cy="877" r="17" fill="#fda10c"/>
+<circle cx="970" cy="878" r="18" fill="#cb4603"/>
+<circle cx="932" cy="893" r="17" fill="#d14902"/>
+<circle cx="1008" cy="902" r="17" fill="#ca4403"/>
+<circle cx="524" cy="912" r="17" fill="#fda20e"/>
+<circle cx="700" cy="912" r="17" fill="#fea10f"/>
+<circle cx="736" cy="912" r="17" fill="#fea40f"/>
+<circle cx="772" cy="912" r="17" fill="#ffa30f"/>
+<circle cx="807" cy="912" r="17" fill="#ffa40f"/>
+<circle cx="844" cy="912" r="17" fill="#fda20d"/>
+<circle cx="274" cy="913" r="17" fill="#fda20e"/>
+<circle cx="310" cy="913" r="17" fill="#ffa411"/>
+<circle cx="452" cy="913" r="17" fill="#ffa512"/>
+<circle cx="488" cy="913" r="17" fill="#fea510"/>
+<circle cx="629" cy="913" r="17" fill="#fda10e"/>
+<circle cx="664" cy="913" r="17" fill="#fea20f"/>
+<circle cx="882" cy="913" r="18" fill="#fda10c"/>
+<circle cx="201" cy="914" r="17" fill="#fea410"/>
+<circle cx="238" cy="914" r="17" fill="#fda30f"/>
+<circle cx="418" cy="914" r="17" fill="#fda10d"/>
+<circle cx="970" cy="919" r="18" fill="#cb4402"/>
+<circle cx="931" cy="931" r="17" fill="#d34902"/>
+<circle cx="1008" cy="941" r="17" fill="#cc4504"/>
+<circle cx="488" cy="949" r="17" fill="#fea510"/>
+<circle cx="736" cy="949" r="17" fill="#fea20f"/>
+<circle cx="772" cy="949" r="17" fill="#ffa510"/>
+<circle cx="808" cy="949" r="17" fill="#fea30f"/>
+<circle cx="844" cy="949" r="17" fill="#fda10e"/>
+<circle cx="273" cy="950" r="17" fill="#fda30e"/>
+<circle cx="309" cy="950" r="17" fill="#fea510"/>
+<circle cx="345" cy="950" r="17" fill="#fda10d"/>
+<circle cx="452" cy="950" r="17" fill="#fda211"/>
+<circle cx="594" cy="950" r="17" fill="#fda00c"/>
+<circle cx="629" cy="950" r="17" fill="#fea20f"/>
+<circle cx="665" cy="950" r="17" fill="#fda40e"/>
+<circle cx="700" cy="950" r="17" fill="#fea30e"/>
+<circle cx="882" cy="950" r="18" fill="#fea20f"/>
+<circle cx="200" cy="951" r="18" fill="#ffa30e"/>
+<circle cx="237" cy="951" r="17" fill="#fda20e"/>
+<circle cx="970" cy="959" r="17" fill="#cc4603"/>
+<circle cx="932" cy="968" r="17" fill="#d24801"/>
+<circle cx="1006" cy="979" r="17" fill="#cb4503"/>
+<circle cx="380" cy="986" r="17" fill="#fea310"/>
+<circle cx="559" cy="986" r="17" fill="#ffa511"/>
+<circle cx="630" cy="986" r="17" fill="#fea20f"/>
+<circle cx="701" cy="986" r="17" fill="#fda20e"/>
+<circle cx="737" cy="986" r="17" fill="#fea210"/>
+<circle cx="773" cy="986" r="17" fill="#fea20f"/>
+<circle cx="808" cy="986" r="17" fill="#fea20e"/>
+<circle cx="845" cy="986" r="17" fill="#fda10d"/>
+<circle cx="882" cy="986" r="17" fill="#fda10e"/>
+<circle cx="236" cy="987" r="17" fill="#fda20f"/>
+<circle cx="272" cy="987" r="17" fill="#fda20e"/>
+<circle cx="308" cy="987" r="17" fill="#fda20f"/>
+<circle cx="344" cy="987" r="17" fill="#fda10d"/>
+<circle cx="594" cy="987" r="17" fill="#fea30e"/>
+<circle cx="665" cy="987" r="17" fill="#fda20f"/>
+<circle cx="200" cy="988" r="18" fill="#fda10e"/>
+<circle cx="524" cy="988" r="16" fill="#fea20f"/>
+<circle cx="414" cy="995" r="15" fill="#fda20f"/>
+<circle cx="970" cy="1002" r="18" fill="#cc4403"/>
+<circle cx="932" cy="1004" r="17" fill="#d04904"/>
+<circle cx="489" cy="1022" r="17" fill="#fda20f"/>
+<circle cx="524" cy="1023" r="17" fill="#fea30f"/>
+<circle cx="559" cy="1023" r="17" fill="#fca00c"/>
+<circle cx="595" cy="1023" r="17" fill="#fda10d"/>
+<circle cx="630" cy="1023" r="17" fill="#fea20d"/>
+<circle cx="666" cy="1023" r="17" fill="#fda20e"/>
+<circle cx="701" cy="1023" r="17" fill="#fca10e"/>
+<circle cx="737" cy="1023" r="17" fill="#fda30f"/>
+<circle cx="773" cy="1023" r="17" fill="#fda20d"/>
+<circle cx="809" cy="1023" r="17" fill="#fda20d"/>
+<circle cx="845" cy="1023" r="17" fill="#fca10e"/>
+<circle cx="882" cy="1023" r="17" fill="#fda00e"/>
+<circle cx="199" cy="1024" r="17" fill="#fda10d"/>
+<circle cx="236" cy="1024" r="17" fill="#fda30d"/>
+<circle cx="272" cy="1024" r="17" fill="#fda10d"/>
+<circle cx="308" cy="1024" r="17" fill="#fda30e"/>
+<circle cx="344" cy="1024" r="17" fill="#fea30d"/>
+<circle cx="380" cy="1024" r="17" fill="#fda20e"/>
+<circle cx="415" cy="1024" r="17" fill="#fea10e"/>
+<circle cx="931" cy="1037" r="15" fill="#d34901"/>
+<circle cx="240" cy="1059" r="16" fill="#fda20e"/>
+<circle cx="488" cy="1059" r="16" fill="#fea20e"/>
+<circle cx="560" cy="1059" r="16" fill="#fca00e"/>
+<circle cx="666" cy="1059" r="16" fill="#fda10d"/>
+<circle cx="702" cy="1059" r="16" fill="#fd9f0c"/>
+<circle cx="738" cy="1059" r="16" fill="#fda10e"/>
+<circle cx="774" cy="1059" r="17" fill="#fda20e"/>
+<circle cx="810" cy="1059" r="17" fill="#fca00e"/>
+<circle cx="846" cy="1059" r="16" fill="#fda20e"/>
+<circle cx="206" cy="1060" r="17" fill="#fca00d"/>
+<circle cx="275" cy="1060" r="16" fill="#fda20f"/>
+<circle cx="310" cy="1060" r="16" fill="#fda510"/>
+<circle cx="345" cy="1060" r="17" fill="#fda20e"/>
+<circle cx="380" cy="1060" r="17" fill="#fca10e"/>
+<circle cx="415" cy="1060" r="16" fill="#fda00d"/>
+<circle cx="524" cy="1060" r="16" fill="#fca10b"/>
+<circle cx="595" cy="1060" r="16" fill="#fda10e"/>
+<circle cx="631" cy="1060" r="16" fill="#fea30e"/>
+<circle cx="896" cy="1062" r="16" fill="#cd4603"/>
+<circle cx="863" cy="1088" r="15" fill="#cf4704"/>
+<circle cx="236" cy="1094" r="16" fill="#fda00d"/>
+<circle cx="308" cy="1094" r="16" fill="#fea511"/>
+<circle cx="343" cy="1094" r="16" fill="#fda310"/>
+<circle cx="379" cy="1094" r="16" fill="#fea20e"/>
+<circle cx="414" cy="1094" r="16" fill="#fc9e0d"/>
+<circle cx="489" cy="1094" r="16" fill="#fea210"/>
+<circle cx="524" cy="1094" r="16" fill="#fda30f"/>
+<circle cx="560" cy="1094" r="16" fill="#ffa210"/>
+<circle cx="595" cy="1094" r="17" fill="#fea410"/>
+<circle cx="631" cy="1094" r="17" fill="#fda10c"/>
+<circle cx="666" cy="1094" r="16" fill="#fda20e"/>
+<circle cx="702" cy="1094" r="17" fill="#fda20e"/>
+<circle cx="738" cy="1094" r="17" fill="#fda20e"/>
+<circle cx="774" cy="1094" r="16" fill="#fda10e"/>
+<circle cx="811" cy="1094" r="17" fill="#fca10e"/>
+<circle cx="272" cy="1095" r="17" fill="#fea40f"/>
+</svg><figcaption><span>GH0ST Wallet</span><button type="button" id="field-motion" hidden>Pause motion</button><button type="button" id="dot-ripple">Ripple the dots ↗</button></figcaption></figure>
+</section>
+<section id="security" class="signature-lab"><div class="frame">
+<div class="section-top"><div><div class="kicker">Post-quantum signature lab</div><h2>What if one <em>detail changes?</em></h2></div><p>A signature ties your approval to one exact payment. Follow a sample from the phone to the verifier, then change the amount and check it yourself.</p></div>
+<div class="lab-grid"><div class="lab-panel"><div class="steps" aria-label="Signature walkthrough"><button aria-pressed="true" data-step="0">01 Review</button><button aria-pressed="false" data-step="1">02 Sign</button><button aria-pressed="false" data-step="2">03 Verify</button></div><div id="lab-copy" aria-live="polite"><h3>Read the <em>payment.</em></h3><p>The phone binds the account, chain, asset, recipient, amount, nonce and expiry into one fingerprint. Here the original amount is 0.01 ETH.</p></div>
+<div class="lab-actions"><button class="button primary" id="lab-next" type="button">See how it signs →</button><button type="button" class="button secondary" id="tamper" hidden>Change amount to 0.02 ETH</button></div>
+<p class="lab-note">Local demonstration using an expired sample payment. Your wallet stays disconnected.</p></div>
+<div class="lab-visual" data-phase="0"><div class="lab-head"><span>SLH-DSA-SHA2-128s</span><span id="diagram-label">PAYMENT</span></div>
+<svg class="lab-illustration review-art" viewBox="0 0 480 240" aria-hidden="true"><g class="payment-inputs"><text x="22" y="57">AMOUNT</text><text x="22" y="124">RECIPIENT</text><text x="22" y="191">NONCE</text></g><path class="instrument-line" d="M110 52H163Q177 52 186 65L212 103Q221 119 237 119H268"/><path class="input-signal" pathLength="100" style="--delay:0s" d="M110 52H163Q177 52 186 65L212 103Q221 119 237 119H268"/><path class="instrument-line" d="M110 119H268"/><path class="input-signal" pathLength="100" style="--delay:-0.75s" d="M110 119H268"/><path class="instrument-line" d="M110 186H163Q177 186 186 173L212 135Q221 119 237 119H268"/><path class="input-signal" pathLength="100" style="--delay:-1.5s" d="M110 186H163Q177 186 186 173L212 135Q221 119 237 119H268"/><rect class="matrix-case" x="270" y="64" width="118" height="110" rx="10"/><g class="matrix-bits"><rect x="290" y="88" width="6" height="8" opacity="0.35"/><rect x="300" y="88" width="6" height="8" opacity="0.55"/><rect x="310" y="88" width="6" height="8" opacity="0.23"/><rect x="320" y="88" width="6" height="8" opacity="1"/><rect x="330" y="88" width="6" height="8" opacity="0.8"/><rect x="340" y="88" width="6" height="8" opacity="0.35"/><rect x="350" y="88" width="6" height="8" opacity="0.55"/><rect x="360" y="88" width="6" height="8" opacity="0.23"/><rect x="290" y="101" width="6" height="8" opacity="0.23"/><rect x="300" y="101" width="6" height="8" opacity="1"/><rect x="310" y="101" width="6" height="8" opacity="0.8"/><rect x="320" y="101" width="6" height="8" opacity="0.35"/><rect x="330" y="101" width="6" height="8" opacity="0.55"/><rect x="340" y="101" width="6" height="8" opacity="0.23"/><rect x="350" y="101" width="6" height="8" opacity="1"/><rect x="360" y="101" width="6" height="8" opacity="0.8"/><rect x="290" y="114" width="6" height="8" opacity="0.8"/><rect x="300" y="114" width="6" height="8" opacity="0.35"/><rect x="310" y="114" width="6" height="8" opacity="0.55"/><rect x="320" y="114" width="6" height="8" opacity="0.23"/><rect x="330" y="114" width="6" height="8" opacity="1"/><rect x="340" y="114" width="6" height="8" opacity="0.8"/><rect x="350" y="114" width="6" height="8" opacity="0.35"/><rect x="360" y="114" width="6" height="8" opacity="0.55"/><rect x="290" y="127" width="6" height="8" opacity="0.55"/><rect x="300" y="127" width="6" height="8" opacity="0.23"/><rect x="310" y="127" width="6" height="8" opacity="1"/><rect x="320" y="127" width="6" height="8" opacity="0.8"/><rect x="330" y="127" width="6" height="8" opacity="0.35"/><rect x="340" y="127" width="6" height="8" opacity="0.55"/><rect x="350" y="127" width="6" height="8" opacity="0.23"/><rect x="360" y="127" width="6" height="8" opacity="1"/><rect x="290" y="140" width="6" height="8" opacity="1"/><rect x="300" y="140" width="6" height="8" opacity="0.8"/><rect x="310" y="140" width="6" height="8" opacity="0.35"/><rect x="320" y="140" width="6" height="8" opacity="0.55"/><rect x="330" y="140" width="6" height="8" opacity="0.23"/><rect x="340" y="140" width="6" height="8" opacity="1"/><rect x="350" y="140" width="6" height="8" opacity="0.8"/><rect x="360" y="140" width="6" height="8" opacity="0.35"/></g><text x="329" y="199" text-anchor="middle">FINGERPRINT</text></svg><svg class="lab-illustration verify-art" viewBox="0 0 480 240" aria-hidden="true"><text x="28" y="62">SIGNED PAYMENT</text><text x="28" y="168">CURRENT PAYMENT</text><g class="compare-strip"><path d="M30 95v-18 M30 201v-18"/><path d="M37 95v-9 M37 201v-9"/><path d="M44 95v-20 M44 201v-20"/><path d="M51 95v-13 M51 201v-13"/><path d="M58 95v-24 M58 201v-24"/><path d="M65 95v-11 M65 201v-11"/><path d="M72 95v-15 M72 201v-15"/><path d="M79 95v-18 M79 201v-18"/><path d="M86 95v-9 M86 201v-9"/><path d="M93 95v-20 M93 201v-20"/><path d="M100 95v-13 M100 201v-13"/><path d="M107 95v-24 M107 201v-24"/><path d="M114 95v-11 M114 201v-11"/><path d="M121 95v-15 M121 201v-15"/><path d="M128 95v-18 M128 201v-18"/><path d="M135 95v-9 M135 201v-9"/><path d="M142 95v-20 M142 201v-20"/><path d="M149 95v-13 M149 201v-13"/><path d="M156 95v-24 M156 201v-24"/><path d="M163 95v-11 M163 201v-11"/></g><path class="instrument-line" d="M182 85H216L252 125H318 M182 191H216L252 150H318"/><rect class="result-case" x="318" y="100" width="78" height="71" rx="13"/><path class="accept-glyph" pathLength="1" d="m337 136 13 13 26-29"/><path class="reject-glyph" pathLength="1" d="m344 123 26 26m0-26-26 26"/><path class="mismatch-bit" d="M165 201v-25"/></svg><svg id="tree" viewBox="0 0 480 240" aria-hidden="true"></svg>
+<div class="fingerprint"><span id="lab-amount">0.01 ETH</span><output id="lab-result" aria-live="polite">Original payment</output></div><div id="digest" class="digest">Signature fingerprint appears during verification.</div></div></div>
+<div class="lab-foot"><p><strong>Why post-quantum?</strong> A sufficiently powerful quantum computer could break today’s elliptic-curve signatures. GH0ST’s smart account uses SLH-DSA, which builds signatures from hash functions designed to withstand known quantum attacks.</p><p><strong>Where protection applies.</strong> Android creates the authorization. The smart account checks it on Robinhood Chain. A separate fee address uses an ordinary Ethereum signature to submit the transaction and pay gas. <a href="https://csrc.nist.gov/pubs/fips/205/final">Read the NIST standard ↗</a></p></div></div></section>
+<section class="tour frame" id="inside"><div class="section-top"><div><div class="kicker">Inside the wallet</div><h2>Take a closer <em>look.</em></h2></div><p>Follow a swap on Android or see how your accounts appear together on desktop.</p></div>
+<div class="showcase"><div class="tour-copy"><div class="tabs" aria-label="Wallet preview"><button type="button" data-tour="swap" aria-pressed="true">Android</button><button type="button" data-tour="desktop" aria-pressed="false">Chrome</button></div><div id="tour-swap"><div class="kicker">Post-quantum on Android</div><h3>See the terms<br>before you <em>sign.</em></h3><p>Choose a pair and an amount. The swap review puts the minimum you receive next to the maximum network fee, so you can decide whether the trade works for you.</p><a href="#guide" class="textlink" data-guide-category="Swaps &amp; dapps">Read the swap guide</a></div><div id="tour-desktop" hidden><div class="kicker">Post-quantum companion</div><h3>Your accounts,<br><em>side by side.</em></h3><p>Link the two public addresses from Android’s Receive screen. Chrome reads the original wallet, trading wallet and gas balance together. Signing stays on your phone.</p><a href="#guide" class="textlink" data-guide-category="Desktop">Read the Chrome guide</a></div></div><figure class="tour-visual"><div class="screen"><img id="tour-image" loading="lazy" src="/wallet/assets/swap.webp" alt="Android example swap review showing the minimum received and fee."></div><figcaption id="tour-caption">Android · Example swap review</figcaption></figure></div>
+</section>
+<section class="guide frame" id="guide"><div class="section-top"><div><div class="kicker">GH0ST Wallet handbook</div><h2>The post-quantum<br><em>field guide.</em></h2></div><p>From your first deposit to a dapp approval, find the steps for the screen in front of you.</p></div>
+<div class="guide-layout"><aside><label for="search">Find a topic</label><input type="search" id="search" placeholder="Search the guide" autocomplete="off"><div class="filter-list" aria-label="Guide topics"><button type="button" aria-pressed="true" data-category="">All topics</button></div></aside>
+<div><div id="entries"><details class="guide-item" data-category="Getting started"><summary>How do I install or update GH0ST on Android?</summary><div><p>Download the Android APK to a phone running Android 9 or later. Open the file and follow Android’s installation prompt. If prompted, allow the browser or file manager you used to install this app. You can turn that permission off afterwards.</p><p>Already using GH0ST? Open the new APK over your existing installation and choose <strong>Update</strong>. That keeps the wallet and its saved account selection on this phone.</p></div></details>
+<details class="guide-item" data-category="Getting started"><summary>How do I create, back up or restore a wallet?</summary><div><p>Tap <strong>Create wallet</strong> and confirm with your device lock. Choose <strong>Back up now</strong> and write down the 24 recovery words in order before funding the wallet. You can revisit them in <strong>Settings → Wallet backup</strong>. Anyone with those words can restore your signing key.</p><p>On a new phone, choose <strong>Import wallet</strong>. Enter your GH0ST recovery words and authenticate on the new device. Earlier GH0ST wallets can use 36 words or an encrypted backup file. Under <strong>Settings → Robinhood account</strong>, check the recovered smart account against the public address you used before.</p></div></details>
+<details class="guide-item" data-category="Accounts"><summary>How do I activate my account and receive funds?</summary><div><p>Open <strong>Settings → Robinhood account</strong>. For a new account, fund <strong>Fee address · ETH only</strong> with Robinhood Chain ETH, then choose <strong>Review activation</strong>. The app shows the one-time deployment fee before you approve. If your wallet is already deployed, choose <strong>Find my existing account</strong> or enter its address.</p><p>Once the account is verified and selected, tap <strong>Receive</strong>. Share the QR code or copy the <strong>Robinhood smart account</strong> for ETH and supported tokens. Keep a separate ETH gas budget at the fee address. Both addresses are for Robinhood Chain mainnet, chain ID 4663.</p></div></details>
+<details class="guide-item" data-category="Accounts"><summary>Why do I see an original wallet, a trading wallet and network fees?</summary><div><p>One post-quantum signing key can control several smart accounts. Each has its own address and assets. <strong>Total ETH</strong> adds the verified ETH balances across those accounts and the fee address, counting each address once. <strong>Selected wallet assets</strong> shows the account currently used to send or swap. A partly verified balance leaves the total unavailable.</p><p>Tap <strong>Switch</strong> beside the account you want. Compare both full addresses, then confirm or choose <strong>Keep current wallet</strong>. Switching changes which account you use and costs no gas. If an older account is missing, open <strong>Settings → Robinhood account</strong> to link its address.</p></div></details>
+<details class="guide-item" data-category="Accounts"><summary>Where can I see tokens, NFTs, charts and watched addresses?</summary><div><p>Open <strong>Portfolio and history</strong> to explore the selected address’s tokens, NFTs, supported DeFi positions and transfers. <strong>Choose token</strong> accepts a Robinhood ERC-20 contract. Tap a token row to open its chart. Prices and candles depend on available Robinhood pool trades. The ETH chart uses wrapped ETH.</p><p>Choose <strong>Watch an address</strong> to look up a public wallet without importing a key. Its assets stay separate from your total. Tap <strong>Return to my wallet</strong> to leave that view.</p></div></details>
+<details class="guide-item" data-category="Payments"><summary>How do I send ETH or a token?</summary><div><p>Check the selected account on Home, then tap <strong>Send</strong>. Choose the asset, paste or scan the recipient, and enter the amount. On the review screen, compare the full recipient address, asset, amount and maximum network fee. The transfer spends assets from the selected wallet. The fee address pays the gas.</p><p>Authenticate on the phone to authorize the post-quantum payment. The phone checks the signed payment against Robinhood before submission. The final network fee appears on the receipt.</p></div></details>
+<details class="guide-item" data-category="Payments"><summary>How do I tell whether a payment actually went through?</summary><div><p>Open <strong>Activity</strong>, select the transaction and tap <strong>Check receipt</strong>. The detail view shows its status and, once included, its block and fee. Use <strong>View in explorer</strong> to inspect the public record. You can also look up a transaction by its hash.</p><p>If the connection drops after signing, check the original hash first. When available, <strong>Retry same signed transaction</strong> resends that exact transaction. This lets you reconcile a pending payment before preparing another one.</p></div></details>
+<details class="guide-item" data-category="Swaps &amp; dapps"><summary>How do I swap and read a quote?</summary><div><p>Tap <strong>Swap</strong>, choose the token you pay and the token you want, then enter an amount or use <strong>25%, 50%, 75% or 100%</strong> of the selected wallet’s balance. Use the built-in token list or paste a Robinhood token contract. Check the address as well as the symbol.</p><p>Compare the expected output, minimum received and maximum fee before signing. The minimum is the lowest output the reviewed swap permits. Refresh an expired quote to see the current terms. A route can require a compatible trading account. Review its address and confirm the switch yourself.</p></div></details>
+<details class="guide-item" data-category="Swaps &amp; dapps"><summary>What can an approved dapp spend, and how do I revoke it?</summary><div><p>Open <strong>Explore → Token approvals</strong>. Choose <strong>Discover approvals</strong> or check a specific token and spender. Compare the spender address, current allowance and proposed limit. A confirmed allowance can cover later deposits until it is spent, changed or revoked.</p><p>Use <strong>Review new limit</strong> to change it or <strong>Review revocation</strong> to set it to zero. A revocation takes effect on confirmation. If a website asks for a Permit2 permission, check the named router and cap separately from the swap review.</p></div></details>
+<details class="guide-item" data-category="Swaps &amp; dapps"><summary>How do the dapp browser, WalletConnect and QR scanner work?</summary><div><p>In <strong>Explore</strong>, choose a Robinhood dapp or enter its website. Check the domain before connecting. Supported signing requests open in GH0ST’s own review screen. Check the wallet, action and fee before authenticating.</p><p>Use <strong>Explore → WalletConnect</strong> to paste a pairing link, review the dapp’s requested permissions and manage sessions. <strong>Scan a QR code</strong> accepts a camera scan or a saved image. You can review an address, payment, link, invitation or Chrome swap draft before continuing.</p></div></details>
+<details class="guide-item" data-category="Security"><summary>What does the post-quantum signature protect?</summary><div><p>The Android app signs a smart-account payment with <strong>SLH-DSA-SHA2-128s</strong>, a hash-based post-quantum signature. The signed payment fixes the account, asset, recipient, amount, nonce and expiry. Changing a signed field invalidates the signature. The Robinhood smart account checks the authorization onchain.</p><p>Android encrypts the signing key on your phone. An enrolled, supported biometric or the device screen lock authorizes its use. The separate fee address uses conventional Ethereum signing to submit transactions and pay gas. The post-quantum protection applies to the smart account’s authorization.</p></div></details>
+<details class="guide-item" data-category="Security"><summary>Can I verify a signature or check a suspicious website?</summary><div><p>Open <strong>Explore → Post-quantum verification → Verify a GH0ST payment</strong> to check a payment request and signature against an independently obtained public key. The verification runs offline. You can also run the 72 bundled signature self-tests, which include signatures the verifier should accept and reject.</p><p><strong>Explore → Site safety</strong> checks a domain against the included offline phishing reports. The list is a snapshot. An unfamiliar domain can still be risky even when it has no matching report.</p></div></details>
+<details class="guide-item" data-category="Desktop"><summary>How do I install Chrome and connect my Android wallet?</summary><div><p>Download and extract the Chrome ZIP. Open <code>chrome://extensions</code>, enable <strong>Developer mode</strong>, choose <strong>Load unpacked</strong> and select the extracted folder containing <code>manifest.json</code>. To update an existing installation, replace the files in that same folder and choose <strong>Reload</strong>.</p><p>In GH0ST, choose <strong>Connect public wallet</strong>. Paste your smart account from Android’s <strong>Receive</strong> screen. Add its public fee address to discover related wallets and see total ETH. Chrome stores the public addresses locally. For long fee-account histories it shows the verified rows and withholds an incomplete total. Your recovery words stay off the desktop.</p></div></details>
+<details class="guide-item" data-category="Desktop"><summary>How do I start in Chrome and approve on Android?</summary><div><p>In Chrome, <strong>Swap tokens → Preview swap → Continue on Android</strong> creates a QR code. Scan it on the phone, check the fresh quote and authorize the swap there. Opening or editing a draft leaves your selected home account in place.</p><p>For a transfer, choose <strong>Prepare transfer</strong>, enter the recipient and amount, then use <strong>Read account on chain</strong> to check the nonce. Review and choose <strong>Save for Android</strong>. On the phone, open <strong>Settings → Advanced → Offline signing → Review request from file</strong>. Compare the details before approving. Chrome can check an exported signature under <strong>Verify Android approval</strong> and simulate the signed payment. Share a signed file only with the intended submitter, since it authorizes that exact payment until execution or expiry.</p></div></details>
+</div><p id="empty" hidden>No matching topics. Try “fees”, “recovery” or “swap”.</p><span id="matches" class="sr" aria-live="polite"></span></div></div></section>
+<section id="reports" class="audit"><div class="frame"><div class="section-top"><div><div class="kicker">Android 0.8.1 · Chrome 0.8.2 · File checks</div><h2>Inspect the <em>downloads.</em></h2></div><p>Each result belongs to a specific file. Compare its SHA-256 fingerprint with your download or read the scanner’s full results.</p></div><div id="scan-table"><article class="scan-row"><span class="scan-format">Android APK</span><span class="scan-result">ClamAV · 0 detections</span><span class="scan-result">YARA-X · 0 matches</span><details><summary>View SHA-256</summary><code>5070796c37ec737c292e331128257da8b8ec3b037d0e395d2b12863c49f793e5</code></details></article><article class="scan-row"><span class="scan-format">Chrome ZIP</span><span class="scan-result">ClamAV · 0 detections</span><span class="scan-result">YARA-X · 0 matches</span><details><summary>View SHA-256</summary><code>d306b6c930db03185e8eec6c583dc5c0fb559b68e8d3927ccbcb33e00a9ad570</code></details></article><article class="scan-row"><span class="scan-format">Signed Chrome CRX</span><span class="scan-result">ClamAV · 0 detections</span><span class="scan-result">YARA-X · 0 matches</span><details><summary>View SHA-256</summary><code>496277d48d72116f5024fc4ad8e959ce704260b23f936c699d40cf44a0c7c76b</code></details></article></div><div class="receipt-links"><a href="/wallet/reports/clamav.txt">ClamAV scan log ↗</a><a href="/wallet/reports/yara.txt">YARA-X scan log ↗</a><a href="/wallet/downloads/download-checksums.txt">SHA-256 fingerprints ↗</a></div><p class="audit-note">Scanned 4 December 2026. ClamAV looked for recognized malware. YARA-X checked for patterns in the YARA Forge Core rules. These results describe the files at scan time. They do not establish the security of the wallet’s signing logic.</p></div></section>
+<section id="history" class="history frame"><div class="section-top"><div><div class="kicker">Version history</div><h2>The release <em>journal.</em></h2></div><p>What changed in the Android wallet and Chrome companion, starting with the current download.</p></div><ol class="journal"><li><span class="version">0.8.2 · Chrome</span><div><h3>A compact toolbar wallet</h3><p>The toolbar opens at a fixed reading width and fits its contents. Swap, transfer and import reviews open in a regular Chrome tab.</p></div></li><li><span class="version">0.8.1</span><div><h3>Balances across wallets</h3><p>Home totals ETH across linked smart accounts and the fee address. Switching accounts now requires confirmation. Chrome can show the breakdown using public addresses.</p></div></li><li><span class="version">0.8.0</span><div><h3>A smaller download</h3><p>Android dropped from 91.2 MB to 24.8 MB. The wallet kept its offline phishing index and 72 signature reference checks.</p></div></li><li><span class="version">0.7.7–0.7.9</span><div><h3>The wallet interface</h3><p>The Android and Chrome releases refined the glass surfaces, motion and wallet artwork, including the transparent logo.</p></div></li><li><span class="version">0.7.5–0.7.6</span><div><h3>Quicker swaps</h3><p>The swap flow gained a simpler quote review and 25%, 50%, 75% and 100% balance shortcuts on phone and desktop.</p></div></li><li><span class="version">0.7.1–0.7.4</span><div><h3>Robinhood trading</h3><p>Expanded token discovery, added support for eligible Uniswap V4 website swaps and refined native ETH swap handling.</p></div></li><li><span class="version">0.7.0</span><div><h3>Easier recovery</h3><p>Wallet creation and everyday unlocking gained device-based access and a recovery-word flow. Older encrypted backups remained supported.</p></div></li><li><span class="version">0.6.0</span><div><h3>More context before signing</h3><p>Added portfolio discovery, allowance inspection, offline domain checks and post-quantum verification tools.</p></div></li><li><span class="version">0.5.0–0.5.1</span><div><h3>Swaps and spending limits</h3><p>Introduced swap and approval reviews that explain the spender, allowance and action being authorized.</p></div></li><li><span class="version">0.4.0</span><div><h3>Dapps on mobile</h3><p>Added WalletConnect, an in-app dapp browser, QR scanning and token charts.</p></div></li><li><span class="version">0.3.0</span><div><h3>Live account activity</h3><p>Android added live balances, fee estimates, direct payment submission and receipt tracking.</p></div></li><li><span class="version">0.2.0–0.2.3</span><div><h3>The first wallet builds</h3><p>Android signing and Chrome payment review, followed by backup-file validation and biometric or device-lock authentication.</p></div></li></ol></section>
+<section class="downloads" id="downloads"><div class="frame"><div class="kicker">Download and install</div><h2>Get GH0ST <em>Wallet.</em></h2><nav class="install-nav" aria-label="Installation guides"><a href="#install-apk">Android APK</a><a href="#install-zip">Chrome ZIP</a><a href="#install-crx">Signed Chrome CRX</a><button type="button" class="button flight-soon" disabled>iOS TestFlight <span>Coming soon</span></button></nav><details class="install-card" id="install-apk" open><summary><span><small>Android 9 or later</small><b>Android APK</b></span><span class="detail-sign" aria-hidden="true"></span></summary><div class="install-body"><a class="button primary" href="/wallet/downloads/gh0st-wallet-robinhood-0.8.1-dev.apk" download><svg class="android-mark" viewBox="0 0 24 18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 16a11 11 0 0 1 5.4-9.5L4.3 2.9a.7.7 0 1 1 1.2-.7l2.1 3.7a11.2 11.2 0 0 1 8.8 0l2.1-3.7a.7.7 0 0 1 1.2.7l-2.1 3.6A11 11 0 0 1 23 16ZM6.8 11a1 1 0 1 0 2 0 1 1 0 0 0-2 0Zm8.4 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z" fill-rule="evenodd"/></svg>Download Android APK</a><small>Version 0.8.1</small><ol class="install-steps"><li><strong>Open the download.</strong><p>On your phone, tap <b>Download Android APK</b>. Open the completed download from the notification or the Files app’s Downloads folder.</p></li><li><strong>Allow the installer if prompted.</strong><p>Tap <b>Settings</b> on the Android prompt. Enable <b>Allow from this source</b> for the browser or file manager that opened the APK, then return to the installer.</p></li><li><strong>Install or update GH0ST Wallet.</strong><p>Check the app name on the system prompt. Tap <b>Install</b> for a first installation or <b>Update</b> to keep your existing wallet. When Android says “App installed”, tap <b>Open</b>.</p></li><li><strong>Choose your starting point.</strong><p>Choose <b>Create wallet</b> for a new wallet, or <b>Import wallet</b> to recover an existing one. Existing users can unlock as usual. You can turn off the installer’s source permission afterwards.</p></li></ol><h4>On screen</h4><div class="shot-grid phone-shots"><figure><a class="shot-link" href="/wallet/assets/install/android-downloads.png" aria-label="Enlarge screenshot: Find the APK in Downloads"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-downloads.png" alt="Find the APK in Downloads"></a><figcaption>Find the APK in Downloads</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/android-prompt.png" aria-label="Enlarge screenshot: Open Android’s installation settings"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-prompt.png" alt="Open Android’s installation settings"></a><figcaption>Open Android’s installation settings</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/android-allow.png" aria-label="Enlarge screenshot: Allow this installation source"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-allow.png" alt="Allow this installation source"></a><figcaption>Allow this installation source</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/android-update.png" aria-label="Enlarge screenshot: Confirm an update to an installed wallet"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-update.png" alt="Confirm an update to an installed wallet"></a><figcaption>Confirm an update to an installed wallet</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/android-installed.png" aria-label="Enlarge screenshot: Open the installed app"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-installed.png" alt="Open the installed app"></a><figcaption>Open the installed app</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/android-home-new.png" aria-label="Enlarge screenshot: Choose how to get started"><img loading="lazy" decoding="async" src="/wallet/assets/install/android-home-new.png" alt="Choose how to get started"></a><figcaption>Choose how to get started</figcaption></figure></div></div></details><details class="install-card" id="install-zip" ><summary><span><small>Desktop Chrome · Windows, Mac or Linux</small><b>Chrome ZIP</b></span><span class="detail-sign" aria-hidden="true"></span></summary><div class="install-body"><a class="button primary" href="/wallet/downloads/gh0st-wallet-chrome-robinhood-0.8.2.zip" download>Download Chrome ZIP</a><small>Version 0.8.2</small><ol class="install-steps"><li><strong>Extract the ZIP.</strong><p>Download the Chrome ZIP. On Windows, choose <b>Extract All</b>. On macOS, double-click the ZIP. Keep the extracted folder somewhere permanent.</p></li><li><strong>Open the extensions page.</strong><p>In desktop Chrome, enter <code>chrome://extensions</code> in the address bar. Turn on <b>Developer mode</b>, then click <b>Load unpacked</b>.</p></li><li><strong>Select the wallet folder.</strong><p>Choose the extracted folder that directly contains <code>manifest.json</code>. Check that the GH0ST Wallet card shows version 0.8.2. For an existing unpacked installation, replace the files in its original folder and click <b>Reload</b> on its card.</p></li><li><strong>Pin and open your wallet.</strong><p>In Chrome’s Extensions menu, pin <b>GH0ST Wallet</b>. Click its toolbar icon, choose <b>Connect public wallet</b>, and copy your smart-account address from Android’s <b>Receive</b> screen. The optional fee address enables the full ETH breakdown. Signing stays on Android.</p></li></ol><h4>On screen</h4><div class="shot-grid desk-shots"><figure><a class="shot-link" href="/wallet/assets/install/chrome-extensions.png" aria-label="Enlarge screenshot: Enable Developer mode and choose Load unpacked"><img loading="lazy" decoding="async" src="/wallet/assets/install/chrome-extensions.png" alt="Enable Developer mode and choose Load unpacked"></a><figcaption>Enable Developer mode and choose Load unpacked</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/chrome-home.png" aria-label="Enlarge screenshot: Open the compact toolbar wallet"><img loading="lazy" decoding="async" src="/wallet/assets/install/chrome-home.png" alt="Open the compact toolbar wallet"></a><figcaption>Open the compact toolbar wallet</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/chrome-connect.png" aria-label="Enlarge screenshot: Link your public account"><img loading="lazy" decoding="async" src="/wallet/assets/install/chrome-connect.png" alt="Link your public account"></a><figcaption>Link your public account</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/chrome-swap.png" aria-label="Enlarge screenshot: Review a swap in a regular tab"><img loading="lazy" decoding="async" src="/wallet/assets/install/chrome-swap.png" alt="Review a swap in a regular tab"></a><figcaption>Review a swap in a regular tab</figcaption></figure></div></div></details><details class="install-card" id="install-crx" ><summary><span><small>Google Chrome on Linux · Administrator setup</small><b>Signed Chrome CRX</b></span><span class="detail-sign" aria-hidden="true"></span></summary><div class="install-body"><a class="button primary" href="/wallet/downloads/gh0st-wallet-chrome-robinhood-0.8.2.crx" download>Download Signed Chrome CRX</a><small>Version 0.8.2</small><ol class="install-steps"><li><strong>Choose the right format.</strong><p>This method installs the signed package through Google Chrome’s Linux external-extension configuration. For a personal Windows or Mac installation, follow the <a href="#install-zip">Chrome ZIP guide</a>.</p></li><li><strong>Save the signed package.</strong><p>Download the CRX. As the Linux administrator, place it at <code>/opt/gh0st/gh0st-wallet-chrome-robinhood-0.8.2.crx</code>. Make it readable by Chrome and writable only by the administrator.</p></li><li><strong>Register the extension ID.</strong><p>In <code>/opt/google/chrome/extensions/</code>, create a readable file named <code>dfpnicihnaphmlnkpimnommebanggchk.json</code>. <a href="/wallet/assets/install/dfpnicihnaphmlnkpimnommebanggchk.json" download>Download the configuration file</a> or use these contents. If you stored the CRX elsewhere, use its actual absolute path.</p><pre><code>{
+  "external_crx": "/opt/gh0st/gh0st-wallet-chrome-robinhood-0.8.2.crx",
+  "external_version": "0.8.2"
+}</code></pre></li><li><strong>Restart and confirm.</strong><p>Quit Chrome completely and reopen it. In <code>chrome://extensions</code>, enable <b>Developer mode</b> and check the GH0ST Wallet ID against the filename above, then check version 0.8.2. Pin the wallet to open it. For future updates, replace the package and update the version and path in the JSON file. <a href="https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions#linux">Google’s Linux instructions ↗</a></p></li></ol><h4>On screen</h4><div class="shot-grid desk-shots"><figure><a class="shot-link" href="/wallet/assets/install/crx-preferences.png" aria-label="Enlarge Linux configuration example"><img loading="lazy" decoding="async" src="/wallet/assets/install/crx-preferences.png" alt="The Linux configuration file with its package path and version"></a><figcaption>The Linux configuration file</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/crx-details.png" aria-label="Enlarge screenshot: Check the installed signed extension"><img loading="lazy" decoding="async" src="/wallet/assets/install/crx-details.png" alt="Check the installed signed extension"></a><figcaption>Check the installed signed extension</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/crx-transfer.png" aria-label="Enlarge screenshot: Open Prepare transfer from the wallet"><img loading="lazy" decoding="async" src="/wallet/assets/install/crx-transfer.png" alt="Open Prepare transfer from the wallet"></a><figcaption>Open Prepare transfer from the wallet</figcaption></figure><figure><a class="shot-link" href="/wallet/assets/install/crx-swap.png" aria-label="Enlarge screenshot: Open Swap tokens in a browser tab"><img loading="lazy" decoding="async" src="/wallet/assets/install/crx-swap.png" alt="Open Swap tokens in a browser tab"></a><figcaption>Open Swap tokens in a browser tab</figcaption></figure></div></div></details><div class="download-note"><span>iPhone preview in development.</span><a href="/wallet/downloads/download-checksums.txt">Verify download checksums</a></div></div></section><dialog id="shot-view" aria-labelledby="shot-caption"><div><p id="shot-caption"></p><button type="button" aria-label="Close screenshot">Close ✕</button></div><img alt="" id="shot-image"></dialog></main>
+<footer class="frame"><a class="brand" href="/wallet/"><img src="/wallet/assets/wallet-dots.svg" alt="">GH0ST <span>Wallet</span></a><a href="/">GH0ST Protocol</a></footer></body></html>
