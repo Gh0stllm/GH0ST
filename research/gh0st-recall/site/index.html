@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/recall/">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Inspect the receipts and wallet balances for GH0ST Recall, a four-wallet payment correction on Robinhood Chain.">
+  <title>GH0ST Recall · Settlement record</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./recall.css">
+  <script src="./recall.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#ledger">Skip to wallet ledger</a>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/" aria-label="GH0ST home"><span class="face" aria-hidden="true">[·_·]</span> GH0ST</a>
+      <span class="network"><span class="chip" aria-hidden="true"></span>Robinhood Chain <span class="chain">/ 4663</span></span>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="intro">
+          <p class="kicker">Settlement record</p>
+          <h1 id="title">Recall<span>.</span></h1>
+          <p class="deck">One worker can appeal a payment. Recall checks all four work records and pays every shortfall in one transaction.</p>
+        </div>
+        <div class="art" aria-hidden="true"><canvas id="receipts-art" width="680" height="340"></canvas></div>
+      </section>
+      <section class="state" aria-label="Mainnet verification">
+        <div aria-live="polite">
+          <p class="kicker">Mainnet verification</p>
+          <p class="state-title"><i class="signal" aria-hidden="true"></i><span id="state-title">Awaiting receipts</span></p>
+          <p class="state-note" id="state-note">Wallet amounts will appear once the mainnet receipts and balance changes are verified.</p>
+        </div>
+        <button type="button" class="action" id="refresh" hidden>Refresh status</button>
+        <a class="action" id="raw" href="./proof.json" hidden>View proof JSON</a>
+      </section>
+      <section id="ledger" aria-labelledby="ledger-title">
+        <div class="section-head"><h2 id="ledger-title">Wallet ledger</h2><span class="unit">Amounts in µETH</span></div>
+        <table class="ledger">
+          <thead><tr><th scope="col">Wallet</th><th scope="col">Original pay</th><th scope="col">Correction</th><th scope="col">Total pay</th></tr></thead>
+          <tbody id="wallet-rows">
+            <tr><th scope="row">Wallet A</th><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">Wallet B</th><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">Wallet C</th><td>—</td><td>—</td><td>—</td></tr>
+            <tr><th scope="row">Wallet D</th><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <p class="ledger-note" id="ledger-note">Four synthetic work records · 1 µETH = 0.000001 ETH</p>
+        <details id="balances" hidden>
+          <summary>Wallet balances around the appeal</summary>
+          <div id="balance-list"></div>
+        </details>
+      </section>
+      <section class="receipts" aria-labelledby="receipts-title">
+        <div class="section-head"><h2 id="receipts-title">Chain evidence</h2></div>
+        <ul id="tx-list" class="tx-list">
+          <li><span>Original payments</span><span class="placeholder">Awaiting receipt</span></li>
+          <li><span>Appeal &amp; restitution</span><span class="placeholder">Awaiting receipt</span></li>
+          <li><span>Duplicate appeal</span><span class="placeholder">Awaiting replay check</span></li>
+        </ul>
+        <p id="replay-note" class="ledger-note" hidden></p>
+      </section>
+    </main>
+    <footer><a href="/">GH0ST</a><span>Robinhood Chain mainnet</span></footer>
+  </div>
+</body>
+</html>
