@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffefa">
+  <title>GH0ST Wallet · Robinhood</title>
+  <link rel="icon" href="wallet-32.png">
+  <link rel="stylesheet" href="wallet.css">
+  <script type="module" src="wallet.js"></script>
+<script type="module" src="optics.js"></script><link rel="stylesheet" href="optics.css"></head>
+<body>
+<main class="wallet">
+  <header class="bar">
+    <div class="brand" aria-label="GH0ST Wallet"><img src="wallet-128.png" width="40" height="40" alt="">GH0ST</div>
+    <span class="network">Robinhood</span>
+  </header>
+  <section id="import-screen" class="pane" hidden aria-labelledby="import-title">
+    <h1 id="import-title">Import request</h1>
+    <p class="subtle">Choose the payment file prepared on Android or in GH0ST Wallet.</p>
+    <button class="primary wide" id="choose-file">Choose payment file <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+    <button class="secondary wide" id="show-compose">Prepare a transfer</button>
+  </section>
+  <section id="compose-screen" class="pane" aria-labelledby="compose-title">
+    <div class="heading"><h1 id="compose-title">Prepare transfer</h1><button type="button" id="import-link" class="text-button">Import request</button></div>
+    <form id="compose">
+      <input type="hidden" id="network" value="4663">
+      <label>Your GH0ST wallet address<input id="account" class="hex" placeholder="0x…" autocomplete="off" spellcheck="false" required></label>
+      <label>Recipient address<input id="recipient" class="hex" placeholder="0x…" autocomplete="off" spellcheck="false" required></label>
+      <label>Asset<select id="asset"><option value="native">Native ETH</option><option value="erc20">ERC-20 token</option></select></label>
+      <label id="token-label" hidden>Token contract<input id="token" class="hex" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+      <label><span id="amount-label">Amount in ETH</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" required></label>
+      <div class="fields">
+        <label>Account nonce<input id="nonce" inputmode="numeric" autocomplete="off" placeholder="0" required></label>
+        <label>Expires at · local time<input type="datetime-local" id="expiry" step="1" required></label>
+      </div>
+      <button type="button" class="text-button read-button" id="read">Read account on chain</button>
+      <button class="primary wide" type="submit">Review transfer <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    </form>
+  </section>
+  <input id="import-request" type="file" accept=".json,application/json" aria-label="Unsigned payment file" hidden>
+  <p id="form-status" class="status outer-status" role="status" aria-live="polite"></p>
+
+  <section id="review" class="pane review" aria-labelledby="review-title" hidden>
+    <div class="heading review-heading"><button id="edit" type="button" class="back" aria-label="Edit transfer"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg></button><h1 id="review-title">Review transfer</h1></div>
+    <div id="summary">
+      <div class="value-card"><div id="asset-icon" class="asset-icon eth-icon" aria-hidden="true"><i></i></div>
+        <div class="value-body"><span class="value-label">You send</span><div class="value"><strong id="send-amount"></strong> <span id="send-unit"></span></div></div>
+      </div>
+      <dl class="summary-list">
+        <div><dt>To</dt><dd id="to" class="address"></dd></div>
+        <div><dt>From</dt><dd id="from" class="address"></dd></div>
+        <div><dt>Asset</dt><dd id="review-asset"></dd></div>
+      </dl>
+      <details id="transaction-details"><summary>Transaction details</summary><dl id="details-list" class="detail-list"></dl></details>
+    </div>
+    <div class="check" id="check-panel">
+      <strong>Onchain check</strong><p class="subtle">Read the account, balance and spending limits before signing.</p>
+      <button id="preflight" class="text-button">Check now</button>
+      <p id="preflight-status" class="status" role="status" aria-live="polite"></p>
+    </div>
+    <button id="save-request" class="primary wide">Save for Android <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+    <div class="handoff-secondary"><button id="copy-request" class="text-button">Copy request</button></div>
+    <p id="handoff-status" class="status" role="status" aria-live="polite"></p>
+    <details id="verify-panel" class="separate">
+      <summary>Verify Android approval</summary>
+      <p class="subtle">Compare the public key shown on the phone, then import its signature file.</p>
+      <label>Primary public key<input id="primary-key" class="hex" autocomplete="off" spellcheck="false" placeholder="0x… · 32 bytes"></label>
+      <label class="file-button">Import primary signature<input id="primary-file" type="file" accept=".json,application/json"></label>
+      <p id="primary-status" class="status" role="status" aria-live="polite"></p>
+      <details id="cosign"><summary>Add a second signature</summary>
+        <label>Second public key<input id="second-key" class="hex" autocomplete="off" spellcheck="false" placeholder="0x… · 32 bytes"></label>
+        <label class="file-button">Import second signature<input id="second-file" type="file" accept=".json,application/json"></label>
+        <p id="second-status" class="status" role="status" aria-live="polite"></p>
+      </details>
+      <button id="simulate" class="primary wide" disabled>Simulate signed payment <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      <p id="simulate-status" class="status" role="status" aria-live="polite"></p>
+    </details>
+  </section>
+</main>
+</body>
+</html>
