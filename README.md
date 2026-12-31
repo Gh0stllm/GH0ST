@@ -1,10 +1,8 @@
-<p align="center"><img src="docs/assets/gh0st-banner.svg" alt="GH0ST — model weights in contracts, inference in Solidity"></p>
-
 # GH0ST
 
 Research into language models and agents with model weights, inference and execution records on-chain. GH0ST includes quantized neural-network arithmetic, Solidity inference runtimes, gas benchmarks and model artifacts.
 
-[Provenance and verification](docs/PROVENANCE.md) · [Research index](docs/RESEARCH.md) · [Repository map](docs/REPOSITORY-MAP.md) · [Recovery record](docs/recovery/RECOVERY.md) · [Website](website/) · [Contributing](CONTRIBUTING.md)
+[Getting started](docs/GETTING-STARTED.md) · [Provenance and verification](docs/PROVENANCE.md) · [Research index](docs/RESEARCH.md) · [Repository map](docs/REPOSITORY-MAP.md) · [Recovery record](docs/recovery/RECOVERY.md) · [Website](website/) · [Contributing](CONTRIBUTING.md)
 
 ## Project status and repository history
 
