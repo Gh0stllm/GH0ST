@@ -1,0 +1,4 @@
+name: Forkroom gateway test
+on: {pull_request: {branches: [main, feature/gh0st-forkroom]}, workflow_dispatch: {}}
+permissions: {contents: read}
+jobs: {gateway: {runs-on: ubuntu-latest, timeout-minutes: 5, steps: [{uses: actions/checkout@v6, with: {persist-credentials: false}}, {uses: actions/setup-node@v6, with: {node-version: '22'}}, {run: 'node --test sites/forkroom/ops/workspace-gateway.test.mjs'}]}}
